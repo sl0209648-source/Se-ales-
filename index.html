@@ -5,12 +5,12 @@
 <style>
 body{background:linear-gradient(180deg,#071426,#0b1220);color:#fff;font-family:Arial;margin:0;padding:18px;overflow-x:hidden}
 h2{text-align:center;font-size:30px;margin:5px}.sub{text-align:center;color:#9fb3c8}
-.navidad{text-align:center;font-size:34px;letter-spacing:4px}
+.navidad{text-align:center;font-size:32px;letter-spacing:4px}
 label{color:#9fb3c8;font-size:14px}
 select,button{width:100%;padding:15px;margin:8px 0 16px;border-radius:14px;border:1px solid #26364d;background:#162238;color:#fff;font-size:17px}
 button{background:linear-gradient(90deg,#00c853,#00e5ff);border:0;font-weight:bold;font-size:19px;color:#04121f}
-.card{background:#121e33;border:1px solid #26364d;border-radius:18px;padding:18px;text-align:center;box-shadow:0 0 25px #00e5ff33}
-.dir{font-size:36px;font-weight:bold}.conf{font-size:23px;color:#ffd54f}
+.card{background:#121e33;border:1px solid #26364d;border-radius:18px;padding:18px;text-align:center}
+.dir{font-size:34px;font-weight:bold}.conf{font-size:23px;color:#ffd54f}
 .row{display:flex;justify-content:space-between;padding:11px 4px;border-bottom:1px solid #26364d}
 .up{color:#00e676}.down{color:#ff5252}canvas{width:100%;height:110px}
 .nieve{position:fixed;top:-30px;z-index:9;pointer-events:none;animation:caer linear infinite}
@@ -18,11 +18,12 @@ button{background:linear-gradient(90deg,#00c853,#00e5ff);border:0;font-weight:bo
 </style></head><body>
 <div class="navidad">🎅🎄⛄🎁🦌🔔</div>
 <h2>🤖 Señales IA 📈</h2>
-<p class="sub">🎄📊 Análisis en tiempo real • 1 minuto ⏱️❄️</p>
+<p class="sub">🎄 Análisis en tiempo real • 1 minuto ⏱️❄️</p>
 <label>🏦 Broker</label>
 <select id="broker"><option>🟢 Exnova</option><option>🔵 Binomo</option></select>
 <label>💱 Activo</label>
 <select id="activo">
+<optgroup label="💱 FOREX OTC">
 <option value="EURUSD=X">🇪🇺 EUR/USD OTC</option>
 <option value="GBPUSD=X">🇬🇧 GBP/USD OTC</option>
 <option value="JPY=X">🇺🇸 USD/JPY 🇯🇵 OTC</option>
@@ -32,12 +33,116 @@ button{background:linear-gradient(90deg,#00c853,#00e5ff);border:0;font-weight:bo
 <option value="NZDUSD=X">🇳🇿 NZD/USD OTC</option>
 <option value="EURGBP=X">🇪🇺 EUR/GBP 🇬🇧 OTC</option>
 <option value="EURJPY=X">🇪🇺 EUR/JPY 🇯🇵 OTC</option>
+<option value="EURCHF=X">🇪🇺 EUR/CHF 🇨🇭 OTC</option>
+<option value="EURAUD=X">🇪🇺 EUR/AUD 🇦🇺 OTC</option>
+<option value="EURCAD=X">🇪🇺 EUR/CAD 🇨🇦 OTC</option>
+<option value="EURNZD=X">🇪🇺 EUR/NZD 🇳🇿 OTC</option>
+<option value="EURRUB=X">🇪🇺 EUR/RUB 🇷🇺 OTC</option>
+<option value="RUB=X">🇺🇸 USD/RUB 🇷🇺 OTC</option>
 <option value="GBPJPY=X">🇬🇧 GBP/JPY 🇯🇵 OTC</option>
-<option value="GC=F">🥇 ORO OTC</option>
-<option value="SI=F">🥈 PLATA OTC</option>
-<option value="CL=F">🛢️ PETRÓLEO OTC</option>
+<option value="GBPCHF=X">🇬🇧 GBP/CHF 🇨🇭 OTC</option>
+<option value="GBPAUD=X">🇬🇧 GBP/AUD 🇦🇺 OTC</option>
+<option value="GBPCAD=X">🇬🇧 GBP/CAD 🇨🇦 OTC</option>
+<option value="GBPNZD=X">🇬🇧 GBP/NZD 🇳🇿 OTC</option>
+<option value="AUDJPY=X">🇦🇺 AUD/JPY 🇯🇵 OTC</option>
+<option value="AUDCHF=X">🇦🇺 AUD/CHF 🇨🇭 OTC</option>
+<option value="AUDCAD=X">🇦🇺 AUD/CAD 🇨🇦 OTC</option>
+<option value="AUDNZD=X">🇦🇺 AUD/NZD 🇳🇿 OTC</option>
+<option value="CADJPY=X">🇨🇦 CAD/JPY 🇯🇵 OTC</option>
+<option value="CADCHF=X">🇨🇦 CAD/CHF 🇨🇭 OTC</option>
+<option value="CHFJPY=X">🇨🇭 CHF/JPY 🇯🇵 OTC</option>
+<option value="NZDJPY=X">🇳🇿 NZD/JPY 🇯🇵 OTC</option>
+<option value="NZDCHF=X">🇳🇿 NZD/CHF 🇨🇭 OTC</option>
+<option value="NZDCAD=X">🇳🇿 NZD/CAD 🇨🇦 OTC</option>
+<option value="MXN=X">🇺🇸 USD/MXN 🇲🇽 OTC</option>
+<option value="BRL=X">🇺🇸 USD/BRL 🇧🇷 OTC</option>
+<option value="ZAR=X">🇺🇸 USD/ZAR 🇿🇦 OTC</option>
+<option value="TRY=X">🇺🇸 USD/TRY 🇹🇷 OTC</option>
+<option value="INR=X">🇺🇸 USD/INR 🇮🇳 OTC</option>
+<option value="KRW=X">🇺🇸 USD/KRW 🇰🇷 OTC</option>
+<option value="SGD=X">🇺🇸 USD/SGD 🇸🇬 OTC</option>
+<option value="HKD=X">🇺🇸 USD/HKD 🇭🇰 OTC</option>
+<option value="PLN=X">🇺🇸 USD/PLN 🇵🇱 OTC</option>
+<option value="SEK=X">🇺🇸 USD/SEK 🇸🇪 OTC</option>
+<option value="NOK=X">🇺🇸 USD/NOK 🇳🇴 OTC</option>
+<option value="DKK=X">🇺🇸 USD/DKK 🇩🇰 OTC</option>
+</optgroup>
+<optgroup label="₿ CRIPTOS">
 <option value="BTC-USD">₿ BTC/USD</option>
 <option value="ETH-USD">♦️ ETH/USD</option>
+<option value="BNB-USD">🟡 BNB/USD</option>
+<option value="SOL-USD">🟣 SOL/USD</option>
+<option value="XRP-USD">✖️ XRP/USD Ripple</option>
+<option value="DOGE-USD">🐶 DOGE/USD</option>
+<option value="ADA-USD">🔵 ADA/USD</option>
+<option value="LTC-USD">Ł LTC/USD</option>
+<option value="AVAX-USD">🔺 AVAX/USD</option>
+<option value="LINK-USD">🔗 LINK/USD</option>
+<option value="DOT-USD">⚪ DOT/USD Polkadot</option>
+<option value="MATIC-USD">🟪 MATIC/USD</option>
+<option value="TRX-USD">🔴 TRX/USD Tron</option>
+<option value="SHIB-USD">🐕 SHIB/USD</option>
+<option value="RENDER-USD">🎨 RENDER/USD</option>
+<option value="PEPE-USD">🐸 PEPE/USD</option>
+<option value="FET-USD">🤖 FET/USD</option>
+<option value="HBAR-USD">ℏ HBAR/USD Hedera</option>
+<option value="ATOM-USD">⚛️ ATOM/USD Cosmos</option>
+<option value="ONDO-USD">🌊 ONDO/USD</option>
+<option value="TAO22974-USD">🧠 TAO/USD Bittensor</option>
+<option value="PENGU-USD">🐧 PENGU/USD Pudgy</option>
+<option value="LUNC-USD">🌙 LUNC/USD Terra Classic</option>
+<option value="SUI-USD">💧 SUI/USD</option>
+<option value="NEAR-USD">Ⓝ NEAR/USD</option>
+<option value="UNI-USD">🦄 UNI/USD Uniswap</option>
+<option value="APT-USD">🅰️ APT/USD Aptos</option>
+<option value="ARB-USD">🔵 ARB/USD Arbitrum</option>
+<option value="OP-USD">🔴 OP/USD Optimism</option>
+<option value="INJ-USD">🥷 INJ/USD</option>
+<option value="FIL-USD">📁 FIL/USD Filecoin</option>
+<option value="ICP-USD">♾️ ICP/USD</option>
+<option value="ETC-USD">♦️ ETC/USD</option>
+<option value="XLM-USD">⭐ XLM/USD Stellar</option>
+<option value="VET-USD">✔️ VET/USD VeChain</option>
+<option value="ALGO-USD">⚫ ALGO/USD</option>
+</optgroup>
+<optgroup label="🥇 MATERIAS PRIMAS">
+<option value="GC=F">🥇 ORO OTC</option>
+<option value="SI=F">🥈 PLATA OTC</option>
+<option value="PL=F">⚪ PLATINO OTC</option>
+<option value="HG=F">🟠 COBRE OTC</option>
+<option value="CL=F">🛢️ PETRÓLEO WTI OTC</option>
+<option value="BZ=F">🛢️ PETRÓLEO BRENT OTC</option>
+<option value="NG=F">🔥 GAS NATURAL OTC</option>
+<option value="ZC=F">🌽 MAÍZ OTC</option>
+<option value="ZW=F">🌾 TRIGO OTC</option>
+<option value="KC=F">☕ CAFÉ OTC</option>
+<option value="CC=F">🍫 CACAO OTC</option>
+<option value="SB=F">🍬 AZÚCAR OTC</option>
+</optgroup>
+<optgroup label="📊 ÍNDICES">
+<option value="^GSPC">🇺🇸 S&P 500</option>
+<option value="^DJI">🇺🇸 DOW JONES</option>
+<option value="^IXIC">🇺🇸 NASDAQ</option>
+<option value="^FTSE">🇬🇧 FTSE 100</option>
+<option value="^GDAXI">🇩🇪 DAX</option>
+<option value="^FCHI">🇫🇷 CAC 40</option>
+<option value="^N225">🇯🇵 NIKKEI 225</option>
+<option value="^HSI">🇭🇰 HANG SENG</option>
+</optgroup>
+<optgroup label="🏢 ACCIONES">
+<option value="AAPL">🍎 APPLE</option>
+<option value="TSLA">🚗 TESLA</option>
+<option value="AMZN">📦 AMAZON</option>
+<option value="GOOGL">🔍 GOOGLE</option>
+<option value="MSFT">🪟 MICROSOFT</option>
+<option value="META">👤 META / FACEBOOK</option>
+<option value="NVDA">🎮 NVIDIA</option>
+<option value="NFLX">🎬 NETFLIX</option>
+<option value="DIS">🏰 DISNEY</option>
+<option value="NKE">👟 NIKE</option>
+<option value="MCD">🍔 McDONALD'S</option>
+<option value="KO">🥤 COCA-COLA</option>
+</optgroup>
 </select>
 <label>⏱️ Vencimiento</label>
 <select><option>1 minuto</option></select>
@@ -46,11 +151,11 @@ button{background:linear-gradient(90deg,#00c853,#00e5ff);border:0;font-weight:bo
 <div class="navidad">❄️⛄🎄🎅🎁❄️</div>
 <script>
 Telegram.WebApp.ready();Telegram.WebApp.expand();
-for(let i=0;i<35;i++){
+for(let i=0;i<30;i++){
  let s=document.createElement('div');s.className='nieve';
  s.textContent=['❄️','❅','✨'][i%3];
  s.style.left=Math.random()*100+'vw';
- s.style.fontSize=(14+Math.random()*18)+'px';
+ s.style.fontSize=(12+Math.random()*14)+'px';
  s.style.animationDuration=(5+Math.random()*7)+'s';
  s.style.animationDelay=(-Math.random()*10)+'s';
  document.body.appendChild(s);
@@ -67,6 +172,7 @@ function dibujar(c,dir){
 }
 async function analizar(){
  res.innerHTML="⏳ Analizando 60 velas... 🕯️🎄";
+ try{
  let s=activo.value;
  let url="https://query1.finance.yahoo.com/v8/finance/chart/"+encodeURIComponent(s)+"?interval=1m&range=1d";
  let r=await fetch("https://corsproxy.io/?url="+encodeURIComponent(url));
@@ -89,5 +195,6 @@ async function analizar(){
  <p>✅ ${Math.max(suben,baja)} de 5 indicadores coinciden 🎄</p>`;
  for(let k in votos)html+=`<div class="row"><span>${k}</span><b class="${votos[k]?'up':'down'}">${votos[k]?'Subida 🟢':'Bajada 🔴'}</b></div>`;
  res.innerHTML=html;dibujar(c,dir);
+ }catch(e){res.innerHTML="⚠️ Ese activo está cerrado ahora, prueba otro 🎄"}
 }
 </script></body></html>
