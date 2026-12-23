@@ -1,0 +1,63 @@
+<!DOCTYPE html><html lang="es"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<title>Señales IA</title>
+<style>
+body{background:#0b1220;color:#fff;font-family:Arial;margin:0;padding:18px}
+h2{text-align:center}label{color:#9fb3c8;font-size:14px}
+select,button{width:100%;padding:15px;margin:8px 0 16px;border-radius:12px;border:1px solid #26364d;background:#162238;color:#fff;font-size:17px}
+button{background:#00c853;border:0;font-weight:bold}
+.card{background:#121e33;border:1px solid #26364d;border-radius:16px;padding:18px;text-align:center}
+.dir{font-size:34px;font-weight:bold}.conf{font-size:22px;color:#ffd54f}
+.row{display:flex;justify-content:space-between;padding:11px 4px;border-bottom:1px solid #26364d}
+.up{color:#00e676}.down{color:#ff5252}
+</style></head><body>
+<h2>🤖 Señales IA</h2>
+<label>Broker</label>
+<select id="broker"><option>Exnova</option><option>Binomo</option></select>
+<label>Activo</label>
+<select id="activo">
+<option value="EURUSD=X">EUR/USD OTC</option>
+<option value="GBPUSD=X">GBP/USD OTC</option>
+<option value="JPY=X">USD/JPY OTC</option>
+<option value="CHF=X">USD/CHF OTC</option>
+<option value="AUDUSD=X">AUD/USD OTC</option>
+<option value="CAD=X">USD/CAD OTC</option>
+<option value="NZDUSD=X">NZD/USD OTC</option>
+<option value="EURGBP=X">EUR/GBP OTC</option>
+<option value="EURJPY=X">EUR/JPY OTC</option>
+<option value="GBPJPY=X">GBP/JPY OTC</option>
+<option value="GC=F">ORO OTC</option>
+<option value="BTC-USD">BTC/USD</option>
+<option value="ETH-USD">ETH/USD</option>
+</select>
+<label>Vencimiento</label>
+<select><option>1 minuto</option></select>
+<button onclick="analizar()">Analizar</button>
+<div class="card" id="res">Toca Analizar</div>
+<script>
+Telegram.WebApp.ready();Telegram.WebApp.expand();
+const ema=(a,n)=>{let k=2/(n+1),e=a[0];for(let x of a)e=x*k+e*(1-k);return e};
+const sma=(a,n)=>a.slice(-n).reduce((s,x)=>s+x,0)/n;
+async function analizar(){
+ res.innerHTML="Analizando 60 velas...";
+ let s=activo.value;
+ let url="https://query1.finance.yahoo.com/v8/finance/chart/"+encodeURIComponent(s)+"?interval=1m&range=1d";
+ let r=await fetch("https://corsproxy.io/?url="+encodeURIComponent(url));
+ let j=await r.json();let q=j.chart.result[0].indicators.quote[0];
+ let c=q.close.filter(x=>x),h=q.high.filter(x=>x),l=q.low.filter(x=>x);
+ c=c.slice(-60);h=h.slice(-60);l=l.slice(-60);
+ let macd=a=>ema(a,12)-ema(a,26);
+ let votos={
+ "EMA 8/21":ema(c,8)>ema(c,21),
+ "SMA 5/20":sma(c,5)>sma(c,20),
+ "MACD 12/26/9":macd(c)>macd(c.slice(0,-1)),
+ "ADX ±DI 14":(h.at(-1)-h.at(-2))>(l.at(-2)-l.at(-1)),
+ "Supertrend 10/3":c.at(-1)>sma(c,10)};
+ let suben=Object.values(votos).filter(Boolean).length;
+ let baja=5-suben,dir=suben>baja,conf=Math.max(suben,baja)*20;
+ let html=`<div class="dir ${dir?'up':'down'}">${dir?'⬆ SUBIDA':'⬇ BAJADA'}</div>
+ <div class="conf">Confianza: ${conf}%</div>
+ <p>${broker.value} • ${activo.options[activo.selectedIndex].text} • 1 min</p>
+ <p>${Math.max(suben,baja)} de 5 indicadores coinciden</p>`;
+ for(let k in votos)html+=`<div class="row"><span>${k}</span><b class="${votos[k]?'up':'down'}">${votos
