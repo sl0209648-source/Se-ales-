@@ -37,6 +37,7 @@ function opcion(g,v,t){let o=document.createElement('option');o.value=v;o.textCo
 let g1=grupo('💱 FOREX OTC');
 'EUR/USD GBP/USD USD/JPY USD/CHF AUD/USD USD/CAD NZD/USD EUR/GBP EUR/JPY EUR/CHF EUR/AUD EUR/CAD EUR/NZD EUR/RUB USD/RUB GBP/JPY GBP/CHF GBP/AUD GBP/CAD GBP/NZD AUD/JPY AUD/CHF AUD/CAD AUD/NZD CAD/JPY CAD/CHF CHF/JPY NZD/JPY NZD/CHF NZD/CAD USD/MXN USD/BRL USD/ZAR USD/TRY USD/INR USD/KRW USD/SGD USD/HKD USD/PLN USD/SEK USD/NOK USD/DKK'.split(' ').forEach(p=>{let a=p.split('/')[0],b=p.split('/')[1];opcion(g1,(a=='USD'?b+'=X':a+b+'=X'),banderas[a]+' '+p+' '+banderas[b]+' OTC')});
 let g2=grupo('₿ CRIPTOS');
+opcion(g2,'IDX','📊 Crypto IDX');
 [['BTC','₿'],['ETH','♦️'],['BNB','🟡'],['SOL','🟣'],['XRP','✖️ Ripple'],['DOGE','🐶'],['ADA','🔵'],['LTC','Ł'],['AVAX','🔺'],['LINK','🔗'],['DOT','⚪ Polkadot'],['TRX','🔴 Tron'],['SHIB','🐕'],['RENDER','🎨'],['PEPE','🐸'],['FET','🤖'],['HBAR','ℏ Hedera'],['ATOM','⚛️ Cosmos'],['ONDO','🌊'],['TAO','🧠'],['PENGU','🐧 Pudgy'],['LUNC','🌙 Terra Classic'],['SUI','💧'],['NEAR','Ⓝ'],['UNI','🦄'],['APT','🅰️'],['ARB','🔵'],['OP','🔴'],['INJ','🥷'],['FIL','📁'],['ICP','♾️'],['ETC','♦️'],['XLM','⭐'],['VET','✔️'],['ALGO','⚫'],['POL','🟪 Polygon']].forEach(c=>opcion(g2,'B:'+c[0],c[1]+' '+c[0]+'/USD'));
 let g3=grupo('🥇 MATERIAS PRIMAS');
 [['GC=F','🥇 ORO OTC'],['SI=F','🥈 PLATA OTC'],['PL=F','⚪ PLATINO OTC'],['HG=F','🟠 COBRE OTC'],['CL=F','🛢️ PETRÓLEO WTI OTC'],['BZ=F','🛢️ PETRÓLEO BRENT OTC'],['NG=F','🔥 GAS NATURAL OTC'],['ZC=F','🌽 MAÍZ OTC'],['ZW=F','🌾 TRIGO OTC'],['KC=F','☕ CAFÉ OTC'],['CC=F','🍫 CACAO OTC'],['SB=F','🍬 AZÚCAR OTC']].forEach(c=>opcion(g3,c[0],c[1]));
@@ -60,18 +61,26 @@ async function bajar(urls){
  }
  throw new Error(ultimo);
 }
+async function velasBinance(sym){
+ let j=await bajar([
+  'https://data-api.binance.vision/api/v3/klines?symbol='+sym+'&interval=1m&limit=60',
+  'https://api.binance.com/api/v3/klines?symbol='+sym+'&interval=1m&limit=60',
+  'https://api1.binance.com/api/v3/klines?symbol='+sym+'&interval=1m&limit=60'
+ ]);
+ return {h:j.map(v=>+v[2]),l:j.map(v=>+v[3]),c:j.map(v=>+v[4])};
+}
 async function analizar(){
  res.innerHTML="⏳ Analizando 60 velas... 🕯️🎄";
  try{
  let s=activo.value,c,h,l;
- if(s.startsWith('B:')){
-  let sym=s.slice(2)+'USDT';
-  let j=await bajar([
-   'https://data-api.binance.vision/api/v3/klines?symbol='+sym+'&interval=1m&limit=60',
-   'https://api.binance.com/api/v3/klines?symbol='+sym+'&interval=1m&limit=60',
-   'https://api1.binance.com/api/v3/klines?symbol='+sym+'&interval=1m&limit=60'
-  ]);
-  h=j.map(v=>+v[2]);l=j.map(v=>+v[3]);c=j.map(v=>+v[4]);
+ if(s=='IDX'){
+  let b=await velasBinance('BTCUSDT'),e=await velasBinance('ETHUSDT');
+  c=b.c.map((v,i)=>v/b.c[0]+e.c[i]/e.c[0]);
+  h=b.h.map((v,i)=>v/b.c[0]+e.h[i]/e.c[0]);
+  l=b.l.map((v,i)=>v/b.c[0]+e.l[i]/e.c[0]);
+ }else if(s.startsWith('B:')){
+  let v=await velasBinance(s.slice(2)+'USDT');
+  h=v.h;l=v.l;c=v.c;
  }else{
   let urls=[];
   for(let host of ['query1','query2']){
