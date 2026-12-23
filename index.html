@@ -50,8 +50,13 @@ function dibujar(c,dir){let cv=document.getElementById('graf'),x=cv.getContext('
 async function bajar(urls){
  let ultimo='';
  for(let u of urls){
-  try{let r=await fetch(u);if(!r.ok)throw new Error(r.status);return await r.json()}
-  catch(e){ultimo=e.message}
+  try{
+   let r=await fetch(u);
+   if(!r.ok)throw new Error(r.status);
+   let j=await r.json();
+   if(j.contents)j=JSON.parse(j.contents);
+   return j;
+  }catch(e){ultimo=e.message}
  }
  throw new Error(ultimo);
 }
@@ -68,12 +73,17 @@ async function analizar(){
   ]);
   h=j.map(v=>+v[2]);l=j.map(v=>+v[3]);c=j.map(v=>+v[4]);
  }else{
-  let url="https://query1.finance.yahoo.com/v8/finance/chart/"+encodeURIComponent(s)+"?interval=1m&range=1d";
-  let j=await bajar([
-   'https://api.allorigins.win/raw?url='+encodeURIComponent(url),
-   'https://corsproxy.io/?url='+encodeURIComponent(url),
-   'https://api.codetabs.com/v1/proxy?quest='+encodeURIComponent(url)
-  ]);
+  let urls=[];
+  for(let host of ['query1','query2']){
+   let url='https://'+host+'.finance.yahoo.com/v8/finance/chart/'+encodeURIComponent(s)+'?interval=1m&range=1d';
+   urls.push('https://api.allorigins.win/raw?url='+encodeURIComponent(url));
+   urls.push('https://api.allorigins.win/get?url='+encodeURIComponent(url));
+   urls.push('https://corsproxy.io/?url='+encodeURIComponent(url));
+   urls.push('https://api.codetabs.com/v1/proxy?quest='+encodeURIComponent(url));
+   urls.push('https://proxy.cors.sh/'+url);
+   urls.push('https://cors.eu.org/'+url);
+  }
+  let j=await bajar(urls);
   let q=j.chart.result[0].indicators.quote[0];
   c=q.close.filter(x=>x).slice(-60);h=q.high.filter(x=>x).slice(-60);l=q.low.filter(x=>x).slice(-60);
  }
