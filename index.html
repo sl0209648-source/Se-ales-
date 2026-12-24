@@ -11,6 +11,8 @@ select,button{width:100%;padding:15px;margin:8px 0 16px;border-radius:14px;borde
 button{background:linear-gradient(90deg,#00c853,#00e5ff);border:0;font-weight:bold;font-size:19px;color:#04121f}
 .card{background:#121e33;border:1px solid #26364d;border-radius:18px;padding:18px;text-align:center;margin-bottom:14px}
 .dir{font-size:34px;font-weight:bold}.conf{font-size:23px;color:#ffd54f}
+.aviso{font-size:22px;font-weight:bold;padding:12px;border-radius:12px;margin:10px 0}
+.fuerte{background:#06351c;color:#00e676}.debil{background:#4a3200;color:#ffd54f}
 .row{display:flex;justify-content:space-between;padding:11px 4px;border-bottom:1px solid #26364d}
 .up{color:#00e676}.down{color:#ff5252}canvas{width:100%;height:110px}
 .borrar{background:#26364d;color:#fff;font-size:15px;padding:11px}
@@ -50,6 +52,8 @@ let g5=grupo('🏢 ACCIONES');
 [['AAPL','🍎 APPLE'],['TSLA','🚗 TESLA'],['AMZN','📦 AMAZON'],['GOOGL','🔍 GOOGLE'],['MSFT','🪟 MICROSOFT'],['META','👤 META'],['NVDA','🎮 NVIDIA'],['NFLX','🎬 NETFLIX'],['DIS','🏰 DISNEY'],['NKE','👟 NIKE'],['MCD',"🍔 McDONALD'S"],['KO','🥤 COCA-COLA']].forEach(c=>opcion(g5,c[0],c[1]));
 const ema=(a,n)=>{let k=2/(n+1),e=a[0];for(let x of a)e=x*k+e*(1-k);return e};
 const sma=(a,n)=>a.slice(-n).reduce((s,x)=>s+x,0)/n;
+function rsi(c,n=14){let g=0,p=0;for(let i=c.length-n;i<c.length;i++){let d=c[i]-c[i-1];if(d>0)g+=d;else p-=d}return p==0?100:100-100/(1+g/p)}
+function estocastico(c,h,l,n=14){let hh=Math.max(...h.slice(-n)),ll=Math.min(...l.slice(-n));return (c.at(-1)-ll)/(hh-ll||1)*100}
 function dibujar(c,dir){let cv=document.getElementById('graf'),x=cv.getContext('2d');cv.width=cv.offsetWidth;cv.height=110;let min=Math.min(...c),max=Math.max(...c);x.strokeStyle=dir?'#00e676':'#ff5252';x.lineWidth=3;x.beginPath();c.forEach((p,i)=>{let px=i/(c.length-1)*cv.width,py=100-(p-min)/(max-min||1)*90;i?x.lineTo(px,py):x.moveTo(px,py)});x.stroke()}
 let stats=JSON.parse(localStorage.getItem('stats')||'{"g":0,"p":0}');
 function mostrarHistorial(){
@@ -99,7 +103,6 @@ async function obtener(s){
  let q=j.chart.result[0].indicators.quote[0];
  return {c:q.close.filter(x=>x).slice(-60),h:q.high.filter(x=>x).slice(-60),l:q.low.filter(x=>x).slice(-60)};
 }
-let temporizador=null;
 async function analizar(){
  res.innerHTML="⏳ Analizando 60 velas... 🕯️🎄";
  try{
@@ -107,17 +110,32 @@ async function analizar(){
  let v=await obtener(s),c=v.c,h=v.h,l=v.l;
  if(c.length<25)throw new Error('pocas velas '+c.length);
  let macd=a=>ema(a,12)-ema(a,26);
- let votos={"📈 EMA 8/21":ema(c,8)>ema(c,21),"📊 SMA 5/20":sma(c,5)>sma(c,20),"〰️ MACD 12/26/9":macd(c)>macd(c.slice(0,-1)),"💪 ADX ±DI 14":(h.at(-1)-h.at(-2))>(l.at(-2)-l.at(-1)),"⭐ Supertrend 10/3":c.at(-1)>sma(c,10)};
- let suben=Object.values(votos).filter(Boolean).length,baja=5-suben,dir=suben>baja,conf=Math.max(suben,baja)*20;
+ let r=rsi(c),est=estocastico(c,h,l);
+ let votos={
+  "📈 EMA 8/21":ema(c,8)>ema(c,21),
+  "📊 SMA 5/20":sma(c,5)>sma(c,20),
+  "〰️ MACD 12/26/9":macd(c)>macd(c.slice(0,-1)),
+  "💪 ADX ±DI 14":(h.at(-1)-h.at(-2))>(l.at(-2)-l.at(-1)),
+  "⭐ Supertrend 10/3":c.at(-1)>sma(c,10),
+  ["🔥 RSI 14 ("+Math.round(r)+")"]:r>50,
+  "🎢 Bollinger 20/2":c.at(-1)>sma(c,20),
+  ["🎲 Estocástico ("+Math.round(est)+")"]:est>50
+ };
+ let total=Object.keys(votos).length;
+ let suben=Object.values(votos).filter(Boolean).length,baja=total-suben,dir=suben>=baja;
+ let coinciden=Math.max(suben,baja),conf=Math.round(coinciden/total*100);
+ let fuerte=conf>=75;
  let entrada=c.at(-1),btcEntrada=v.btc,ethEntrada=v.eth;
- let html=`<canvas id="graf"></canvas><div class="dir ${dir?'up':'down'}">${dir?'🟢 ⬆ SUBIDA 🎅':'🔴 ⬇ BAJADA 🎅'}</div><div class="conf">🎯 Confianza: ${conf}% 🎁</div><p>${broker.value} • ${nombre} • ⏱️ 1 min</p><p>✅ ${Math.max(suben,baja)} de 5 indicadores coinciden 🎄</p><p id="cuenta">⏳ Revisando resultado en 60s...</p>`;
+ let idCuenta='cuenta'+Date.now();
+ let html=`<canvas id="graf"></canvas><div class="dir ${dir?'up':'down'}">${dir?'🟢 ⬆ SUBIDA 🎅':'🔴 ⬇ BAJADA 🎅'}</div><div class="conf">🎯 Confianza: ${conf}% 🎁</div><div class="aviso ${fuerte?'fuerte':'debil'}">${fuerte?'✅ ENTRAR • Señal fuerte':'⚠️ NO ENTRAR • Señal débil'}</div><p>${broker.value} • ${nombre} • ⏱️ 1 min</p><p>✅ ${coinciden} de ${total} indicadores coinciden 🎄</p>`;
+ if(fuerte)html+=`<p id="${idCuenta}">⏳ Revisando resultado en 60s...</p>`;
  for(let k in votos)html+=`<div class="row"><span>${k}</span><b class="${votos[k]?'up':'down'}">${votos[k]?'Subida 🟢':'Bajada 🔴'}</b></div>`;
  res.innerHTML=html;dibujar(c,dir);
- clearInterval(temporizador);
+ if(!fuerte)return;
  let seg=60;
- temporizador=setInterval(async()=>{
+ let temporizador=setInterval(async()=>{
   seg--;
-  let el=document.getElementById('cuenta');
+  let el=document.getElementById(idCuenta);
   if(el&&seg>0)el.textContent='⏳ Revisando resultado en '+seg+'s...';
   if(seg<=0){
    clearInterval(temporizador);
@@ -130,7 +148,7 @@ async function analizar(){
     localStorage.setItem('stats',JSON.stringify(stats));
     mostrarHistorial();
     if(el)el.innerHTML=gano?'🏆 ¡GANÓ! ✅':'❌ Perdió esta vez';
-   }catch(e){if(el)el.textContent='⚠️ No pude revisar el resultado'}
+   }catch(e){}
   }
  },1000);
  }catch(e){res.innerHTML="⚠️ Error: "+e.message+"<br>Prueba otro activo 🎄"}
