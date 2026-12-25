@@ -17,7 +17,9 @@ button{background:linear-gradient(90deg,#fcd116 0 50%,#003893 50% 75%,#ce1126 75
 .aviso{font-size:22px;font-weight:bold;padding:12px;border-radius:12px;margin:10px 0}
 .fuerte{background:#06351c;color:#00e676}.debil{background:#4a3200;color:#ffd54f}
 .row{display:flex;justify-content:space-between;padding:11px 4px;border-bottom:1px solid #33507f}
-.up{color:#00e676}.down{color:#ff5252}canvas{width:100%;height:150px}
+.up{color:#00e676}.down{color:#ff5252}canvas{width:100%;height:180px}
+.vivo{color:#ff5252;font-weight:bold;animation:parpadeo 1s infinite}
+@keyframes parpadeo{50%{opacity:.25}}
 .borrar{background:#ce1126;color:#fff;font-size:15px;padding:11px}
 .nieve{position:fixed;top:-30px;z-index:9;pointer-events:none;animation:caer linear infinite}
 @keyframes caer{to{transform:translateY(110vh) rotate(360deg)}}
@@ -59,19 +61,39 @@ const sma=(a,n)=>a.slice(-n).reduce((s,x)=>s+x,0)/n;
 function rsi(c,n=14){let g=0,p=0;for(let i=c.length-n;i<c.length;i++){let d=c[i]-c[i-1];if(d>0)g+=d;else p-=d}return p==0?100:100-100/(1+g/p)}
 function estocastico(c,h,l,n=14){let hh=Math.max(...h.slice(-n)),ll=Math.min(...l.slice(-n));return (c.at(-1)-ll)/(hh-ll||1)*100}
 function dibujar(v){
- let cv=document.getElementById('graf'),x=cv.getContext('2d');
- cv.width=cv.offsetWidth*2;cv.height=300;
- let o=v.o.slice(-30),h=v.h.slice(-30),l=v.l.slice(-30),c=v.c.slice(-30);
+ let cv=document.getElementById('graf');if(!cv)return;
+ let x=cv.getContext('2d');
+ cv.width=cv.offsetWidth*2;cv.height=360;
+ let o=v.o.slice(-60),h=v.h.slice(-60),l=v.l.slice(-60),c=v.c.slice(-60);
  let min=Math.min(...l),max=Math.max(...h),rango=(max-min)||1;
  let ancho=cv.width/c.length;
- let Y=p=>290-(p-min)/rango*270;
+ let Y=p=>340-(p-min)/rango*320;
+ x.strokeStyle='#33507f';x.lineWidth=1;
+ for(let i=1;i<5;i++){x.beginPath();x.moveTo(0,i*72);x.lineTo(cv.width,i*72);x.stroke()}
  c.forEach((cierre,i)=>{
   let sube=cierre>=o[i],color=sube?'#00e676':'#ff5252',cx=i*ancho+ancho/2;
   x.strokeStyle=color;x.lineWidth=3;x.beginPath();x.moveTo(cx,Y(h[i]));x.lineTo(cx,Y(l[i]));x.stroke();
   x.fillStyle=color;
   let y1=Y(Math.max(o[i],cierre)),y2=Y(Math.min(o[i],cierre));
-  x.fillRect(cx-ancho*0.32,y1,ancho*0.64,Math.max(4,y2-y1));
+  x.fillRect(cx-ancho*0.34,y1,ancho*0.68,Math.max(4,y2-y1));
+  if(i==c.length-1){
+   x.strokeStyle='#fcd116';x.lineWidth=4;
+   x.strokeRect(cx-ancho*0.5,Math.min(Y(h[i]),y1)-6,ancho,Math.max(Y(l[i]),y2)-Math.min(Y(h[i]),y1)+12);
+  }
  });
+ let el=document.getElementById('precioVivo');
+ if(el){
+  let ultimo=c.at(-1),apertura=o.at(-1);
+  el.innerHTML='<span class="vivo">🔴 EN VIVO</span> 🕯️ 60 velas analizadas<br>💲 Precio: <b class="'+(ultimo>=apertura?'up':'down')+'">'+ultimo.toPrecision(7)+'</b> '+(ultimo>=apertura?'🟢':'🔴');
+ }
+}
+let intervaloVivo=null;
+function velasEnVivo(s,min){
+ clearInterval(intervaloVivo);
+ intervaloVivo=setInterval(async()=>{
+  if(!document.getElementById('graf')){clearInterval(intervaloVivo);return}
+  try{dibujar(await obtener(s,min))}catch(e){}
+ },3000);
 }
 let stats=JSON.parse(localStorage.getItem('stats')||'{"g":0,"p":0}');
 function mostrarHistorial(){
@@ -157,6 +179,7 @@ function puntaje(v){
  return {votos,total,dir,coinciden,conf:Math.round(coinciden/total*100)};
 }
 async function buscarMejor(){
+ clearInterval(intervaloVivo);
  let min=+vencimiento.value;
  res.innerHTML='🏆 Buscando el mejor activo... 🇨🇴';
  let lista=['IDX','B:BTC','B:ETH','B:SOL','B:XRP','B:DOGE','B:ADA','B:LTC','B:PEPE','B:RENDER'];
@@ -173,7 +196,7 @@ async function buscarMejor(){
 }
 let temporizador=null;
 async function analizar(){
- clearInterval(temporizador);
+ clearInterval(temporizador);clearInterval(intervaloVivo);
  let min=+vencimiento.value;
  res.innerHTML="⏳ Analizando 60 velas de "+min+" min... 🕯️🎄";
  try{
@@ -184,10 +207,10 @@ async function analizar(){
  let fuerte=conf>=75;
  let idCuenta='cuenta'+Date.now();
  textoSenal='🇨🇴 Señales IA de Sergio\n'+broker.value+' • '+nombre+'\n'+(dir?'🟢 SUBIDA':'🔴 BAJADA')+' • '+min+' min\n🎯 Confianza: '+conf+'%\n'+(fuerte?'✅ ENTRAR en la siguiente vela':'⚠️ NO ENTRAR');
- let html=`<canvas id="graf"></canvas><div class="dir ${dir?'up':'down'}">${dir?'🟢 ⬆ SUBIDA 🎅':'🔴 ⬇ BAJADA 🎅'}</div><div class="conf">🎯 Confianza: ${conf}% 🎁</div><div class="aviso ${fuerte?'fuerte':'debil'}">${fuerte?'✅ ENTRAR • Señal fuerte':'⚠️ NO ENTRAR • Señal débil'}</div><p>${broker.value} • ${nombre} • ⏱️ ${min} min</p><p>✅ ${coinciden} de ${total} indicadores coinciden 🎄</p><button class="copiar" onclick="copiarSenal()">📋 Copiar señal</button>`;
+ let html=`<div id="precioVivo"></div><canvas id="graf"></canvas><div class="dir ${dir?'up':'down'}">${dir?'🟢 ⬆ SUBIDA 🎅':'🔴 ⬇ BAJADA 🎅'}</div><div class="conf">🎯 Confianza: ${conf}% 🎁</div><div class="aviso ${fuerte?'fuerte':'debil'}">${fuerte?'✅ ENTRAR • Señal fuerte':'⚠️ NO ENTRAR • Señal débil'}</div><p>${broker.value} • ${nombre} • ⏱️ ${min} min</p><p>✅ ${coinciden} de ${total} indicadores coinciden 🎄</p><button class="copiar" onclick="copiarSenal()">📋 Copiar señal</button>`;
  if(fuerte)html+=`<p id="${idCuenta}"></p>`;
  for(let k in votos)html+=`<div class="row"><span>${k}</span><b class="${votos[k]?'up':'down'}">${votos[k]?'Subida 🟢':'Bajada 🔴'}</b></div>`;
- res.innerHTML=html;dibujar(v);
+ res.innerHTML=html;dibujar(v);velasEnVivo(s,min);
  if(!fuerte)return;
  let dur=min*60000,entradaHora=Math.ceil(Date.now()/dur)*dur;
  if(entradaHora-Date.now()<5000)entradaHora+=dur;
