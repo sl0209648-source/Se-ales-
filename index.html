@@ -8,7 +8,7 @@ body::before{content:'';position:fixed;top:0;left:0;right:0;height:14px;z-index:
 h2{text-align:center;font-size:30px;margin:5px;color:#fcd116}.sub{text-align:center;color:#dbe7ff}
 .navidad{text-align:center;font-size:32px;letter-spacing:4px}
 label{color:#fcd116;font-size:14px;font-weight:bold}
-select,button{width:100%;padding:15px;margin:8px 0 16px;border-radius:14px;border:1px solid #fcd116;background:#0a1f44;color:#fff;font-size:17px}
+select,button,input[type=file]{width:100%;padding:15px;margin:8px 0 16px;border-radius:14px;border:1px solid #fcd116;background:#0a1f44;color:#fff;font-size:17px;box-sizing:border-box}
 button{background:linear-gradient(90deg,#fcd116 0 50%,#003893 50% 75%,#ce1126 75% 100%);border:0;font-weight:bold;font-size:19px;color:#fff;text-shadow:1px 1px 3px #000}
 .mejor{background:#fcd116;color:#04121f;text-shadow:none}
 .copiar{background:#003893;font-size:16px;padding:12px}
@@ -23,6 +23,7 @@ button{background:linear-gradient(90deg,#fcd116 0 50%,#003893 50% 75%,#ce1126 75
 .borrar{background:#ce1126;color:#fff;font-size:15px;padding:11px}
 .nieve{position:fixed;top:-30px;z-index:9;pointer-events:none;animation:caer linear infinite}
 @keyframes caer{to{transform:translateY(110vh) rotate(360deg)}}
+#fotoVista{width:100%;border-radius:12px;display:none;margin:8px 0}
 </style></head><body>
 <div class="navidad">🇨🇴🎅🎄⛄🎁🇨🇴</div>
 <h2>🤖 Señales IA de Sergio 📈</h2>
@@ -36,6 +37,13 @@ button{background:linear-gradient(90deg,#fcd116 0 50%,#003893 50% 75%,#ce1126 75
 <button onclick="analizar()">🔍 Analizar señal 🎁</button>
 <button class="mejor" onclick="buscarMejor()">🏆 Buscar mejor activo 🇨🇴</button>
 <div class="card" id="res">🎅👆 Toca Analizar<br><br>📉📈🕯️🎄</div>
+<div class="card">
+<div style="font-size:24px;font-weight:bold;color:#fcd116">📸 Escáner IA de foto</div>
+<p>Sube la foto del gráfico y te digo si va a subir o bajar 🕯️</p>
+<input type="file" id="foto" accept="image/*" onchange="analizarFoto(event)">
+<img id="fotoVista">
+<div id="escannerRes">📷 Esperando tu foto...</div>
+</div>
 <div class="card" id="historial"></div>
 <button class="borrar" onclick="borrarHistorial()">🗑️ Borrar historial</button>
 <div class="navidad">🇨🇴❄️⛄🎄🎅🇨🇴</div>
@@ -60,6 +68,57 @@ const ema=(a,n)=>{let k=2/(n+1),e=a[0];for(let x of a)e=x*k+e*(1-k);return e};
 const sma=(a,n)=>a.slice(-n).reduce((s,x)=>s+x,0)/n;
 function rsi(c,n=14){let g=0,p=0;for(let i=c.length-n;i<c.length;i++){let d=c[i]-c[i-1];if(d>0)g+=d;else p-=d}return p==0?100:100-100/(1+g/p)}
 function estocastico(c,h,l,n=14){let hh=Math.max(...h.slice(-n)),ll=Math.min(...l.slice(-n));return (c.at(-1)-ll)/(hh-ll||1)*100}
+function analizarFoto(ev){
+ let archivo=ev.target.files[0];if(!archivo)return;
+ escannerRes.innerHTML='⏳ Escaneando tu foto... 📸🤖';
+ let url=URL.createObjectURL(archivo);
+ fotoVista.src=url;fotoVista.style.display='block';
+ let img=new Image();
+ img.onload=function(){
+  let cv=document.createElement('canvas');
+  let escala=700/img.width;
+  cv.width=700;cv.height=Math.round(img.height*escala);
+  let x=cv.getContext('2d');x.drawImage(img,0,0,cv.width,cv.height);
+  let datos=x.getImageData(0,0,cv.width,cv.height).data;
+  let columnas=6,centros=[],verdesUlt=0,rojosUlt=0,verdesTot=0,rojosTot=0;
+  for(let col=0;col<columnas;col++){
+   let sumaY=0,cuenta=0;
+   let x0=Math.floor(cv.width*0.05+col*cv.width*0.9/columnas);
+   let x1=Math.floor(cv.width*0.05+(col+1)*cv.width*0.9/columnas);
+   for(let py=Math.floor(cv.height*0.08);py<cv.height*0.92;py+=2){
+    for(let px=x0;px<x1;px+=2){
+     let i=(py*cv.width+px)*4,r=datos[i],g=datos[i+1],b=datos[i+2];
+     let verde=g>110&&g>r+45&&g>b+25;
+     let rojo=r>130&&r>g+55&&r>b+35;
+     if(verde||rojo){
+      sumaY+=py;cuenta++;
+      if(verde)verdesTot++;else rojosTot++;
+      if(col>=columnas-2){if(verde)verdesUlt++;else rojosUlt++}
+     }
+    }
+   }
+   centros.push(cuenta>20?sumaY/cuenta:null);
+  }
+  let validos=centros.filter(v=>v!==null);
+  if(validos.length<3||verdesTot+rojosTot<100){
+   escannerRes.innerHTML='⚠️ No vi bien las velas<br>Mándame la foto más cerca del gráfico 🕯️';
+   return;
+  }
+  let tendencia=validos[0]-validos.at(-1);
+  let puntos=0;
+  if(tendencia>cv.height*0.03)puntos+=2;else if(tendencia<-cv.height*0.03)puntos-=2;
+  let mitad=validos[Math.floor(validos.length/2)];
+  if(mitad-validos.at(-1)>cv.height*0.02)puntos+=1;else if(mitad-validos.at(-1)<-cv.height*0.02)puntos-=1;
+  if(verdesUlt>rojosUlt*1.25)puntos+=2;else if(rojosUlt>verdesUlt*1.25)puntos-=2;
+  if(verdesTot>rojosTot*1.3)puntos+=1;else if(rojosTot>verdesTot*1.3)puntos-=1;
+  let dir=puntos>=0;
+  let conf=Math.min(88,55+Math.abs(puntos)*7);
+  let fuerte=Math.abs(puntos)>=3;
+  escannerRes.innerHTML=`<div class="dir ${dir?'up':'down'}">${dir?'🟢 ⬆ SUBIDA':'🔴 ⬇ BAJADA'}</div><div class="conf">🎯 Confianza: ${conf}%</div><div class="aviso ${fuerte?'fuerte':'debil'}">${fuerte?'✅ ENTRAR en la siguiente vela':'⚠️ NO ENTRAR • Foto no clara'}</div><div class="row"><span>🟢 Velas verdes al final</span><b class="up">${verdesUlt}</b></div><div class="row"><span>🔴 Velas rojas al final</span><b class="down">${rojosUlt}</b></div><div class="row"><span>📈 Tendencia de la foto</span><b class="${tendencia>=0?'up':'down'}">${tendencia>=0?'Subiendo 🟢':'Bajando 🔴'}</b></div>`;
+  if(fuerte)sonar();
+ };
+ img.src=url;
+}
 function dibujar(v){
  let cv=document.getElementById('graf');if(!cv)return;
  let x=cv.getContext('2d');
