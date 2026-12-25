@@ -1,27 +1,28 @@
 <!DOCTYPE html><html lang="es"><head><meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
-<title>Señales IA</title>
+<title>Señales IA 🇨🇴</title>
 <style>
-body{background:linear-gradient(180deg,#071426,#0b1220);color:#fff;font-family:Arial;margin:0;padding:18px;overflow-x:hidden}
-h2{text-align:center;font-size:30px;margin:5px}.sub{text-align:center;color:#9fb3c8}
+body{background:linear-gradient(180deg,#003893,#071426 55%,#4a0710);color:#fff;font-family:Arial;margin:0;padding:26px 18px 18px;overflow-x:hidden}
+body::before{content:'';position:fixed;top:0;left:0;right:0;height:14px;z-index:10;background:linear-gradient(90deg,#fcd116 0 50%,#003893 50% 75%,#ce1126 75% 100%)}
+h2{text-align:center;font-size:30px;margin:5px;color:#fcd116}.sub{text-align:center;color:#dbe7ff}
 .navidad{text-align:center;font-size:32px;letter-spacing:4px}
-label{color:#9fb3c8;font-size:14px}
-select,button{width:100%;padding:15px;margin:8px 0 16px;border-radius:14px;border:1px solid #26364d;background:#162238;color:#fff;font-size:17px}
-button{background:linear-gradient(90deg,#00c853,#00e5ff);border:0;font-weight:bold;font-size:19px;color:#04121f}
-.card{background:#121e33;border:1px solid #26364d;border-radius:18px;padding:18px;text-align:center;margin-bottom:14px}
-.dir{font-size:34px;font-weight:bold}.conf{font-size:23px;color:#ffd54f}
+label{color:#fcd116;font-size:14px;font-weight:bold}
+select,button{width:100%;padding:15px;margin:8px 0 16px;border-radius:14px;border:1px solid #fcd116;background:#0a1f44;color:#fff;font-size:17px}
+button{background:linear-gradient(90deg,#fcd116 0 50%,#003893 50% 75%,#ce1126 75% 100%);border:0;font-weight:bold;font-size:19px;color:#fff;text-shadow:1px 1px 3px #000}
+.card{background:#0a1f44;border:1px solid #fcd116;border-radius:18px;padding:18px;text-align:center;margin-bottom:14px}
+.dir{font-size:34px;font-weight:bold}.conf{font-size:23px;color:#fcd116}
 .aviso{font-size:22px;font-weight:bold;padding:12px;border-radius:12px;margin:10px 0}
 .fuerte{background:#06351c;color:#00e676}.debil{background:#4a3200;color:#ffd54f}
-.row{display:flex;justify-content:space-between;padding:11px 4px;border-bottom:1px solid #26364d}
+.row{display:flex;justify-content:space-between;padding:11px 4px;border-bottom:1px solid #33507f}
 .up{color:#00e676}.down{color:#ff5252}canvas{width:100%;height:110px}
-.borrar{background:#26364d;color:#fff;font-size:15px;padding:11px}
+.borrar{background:#ce1126;color:#fff;font-size:15px;padding:11px}
 .nieve{position:fixed;top:-30px;z-index:9;pointer-events:none;animation:caer linear infinite}
 @keyframes caer{to{transform:translateY(110vh) rotate(360deg)}}
 </style></head><body>
-<div class="navidad">🎅🎄⛄🎁🦌🔔</div>
+<div class="navidad">🇨🇴🎅🎄⛄🎁🇨🇴</div>
 <h2>🤖 Señales IA 📈</h2>
-<p class="sub">🎄 Señal para la siguiente vela ⏱️❄️</p>
+<p class="sub">🇨🇴 Señal para la siguiente vela ⏱️❄️</p>
 <label>🏦 Broker</label>
 <select id="broker"><option>🟢 Exnova</option><option>🔵 Binomo</option></select>
 <label>💱 Activo</label>
@@ -32,7 +33,7 @@ button{background:linear-gradient(90deg,#00c853,#00e5ff);border:0;font-weight:bo
 <div class="card" id="res">🎅👆 Toca Analizar<br><br>📉📈🕯️🎄</div>
 <div class="card" id="historial"></div>
 <button class="borrar" onclick="borrarHistorial()">🗑️ Borrar historial</button>
-<div class="navidad">❄️⛄🎄🎅🎁❄️</div>
+<div class="navidad">🇨🇴❄️⛄🎄🎅🇨🇴</div>
 <script>
 Telegram.WebApp.ready();Telegram.WebApp.expand();
 for(let i=0;i<30;i++){let s=document.createElement('div');s.className='nieve';s.textContent=['❄️','❅','✨'][i%3];s.style.left=Math.random()*100+'vw';s.style.fontSize=(12+Math.random()*14)+'px';s.style.animationDuration=(5+Math.random()*7)+'s';s.style.animationDelay=(-Math.random()*10)+'s';document.body.appendChild(s)}
