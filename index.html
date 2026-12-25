@@ -64,7 +64,10 @@ function dibujar(v){
  let cv=document.getElementById('graf');if(!cv)return;
  let x=cv.getContext('2d');
  cv.width=cv.offsetWidth*2;cv.height=380;
- let o=v.o.slice(-30),h=v.h.slice(-30),l=v.l.slice(-30),c=v.c.slice(-30);
+ let c=v.c.slice(-30);
+ let o=c.map((cierre,i)=>i?v.c[v.c.length-30+i-1]||v.o.at(-30):v.o.at(-30));
+ let h=c.map((cierre,i)=>Math.max(v.h.slice(-30)[i],o[i],cierre));
+ let l=c.map((cierre,i)=>Math.min(v.l.slice(-30)[i],o[i],cierre));
  let min=Math.min(...l),max=Math.max(...h),rango=(max-min)||1;
  min-=rango*0.08;max+=rango*0.08;rango=max-min;
  let ancho=cv.width/c.length;
@@ -73,14 +76,15 @@ function dibujar(v){
  for(let i=1;i<5;i++){x.beginPath();x.moveTo(0,i*76);x.lineTo(cv.width,i*76);x.stroke()}
  c.forEach((cierre,i)=>{
   let sube=cierre>=o[i],color=sube?'#00e676':'#ff5252',cx=i*ancho+ancho/2;
-  x.strokeStyle=color;x.lineWidth=4;x.beginPath();x.moveTo(cx,Y(h[i]));x.lineTo(cx,Y(l[i]));x.stroke();
-  x.fillStyle=color;
   let y1=Y(Math.max(o[i],cierre)),y2=Y(Math.min(o[i],cierre));
   if(y2-y1<18){let centro=(y1+y2)/2;y1=centro-9;y2=centro+9}
+  x.strokeStyle=color;x.lineWidth=4;x.beginPath();
+  x.moveTo(cx,Math.min(Y(h[i]),y1-14));x.lineTo(cx,Math.max(Y(l[i]),y2+14));x.stroke();
+  x.fillStyle=color;
   x.fillRect(cx-ancho*0.36,y1,ancho*0.72,y2-y1);
   if(i==c.length-1){
    x.strokeStyle='#fcd116';x.lineWidth=5;
-   x.strokeRect(cx-ancho*0.5,Math.min(Y(h[i]),y1)-8,ancho,Math.max(Y(l[i]),y2)-Math.min(Y(h[i]),y1)+16);
+   x.strokeRect(cx-ancho*0.5,y1-18,ancho,(y2-y1)+36);
   }
  });
  let el=document.getElementById('precioVivo');
