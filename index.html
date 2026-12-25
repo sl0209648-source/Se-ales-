@@ -1,331 +1,223 @@
 <!DOCTYPE html><html lang="es"><head><meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
-<title>Señales IA de Sergio 🇨🇴</title>
+<title>Señales IA de Sergio</title>
 <style>
-body{background:linear-gradient(180deg,#003893,#071426 55%,#4a0710);color:#fff;font-family:Arial;margin:0;padding:26px 18px 18px;overflow-x:hidden}
-body::before{content:'';position:fixed;top:0;left:0;right:0;height:14px;z-index:10;background:linear-gradient(90deg,#fcd116 0 50%,#003893 50% 75%,#ce1126 75% 100%)}
-h2{text-align:center;font-size:30px;margin:5px;color:#fcd116}.sub{text-align:center;color:#dbe7ff}
-.navidad{text-align:center;font-size:32px;letter-spacing:4px}
-label{color:#fcd116;font-size:14px;font-weight:bold}
-select,button,input[type=file]{width:100%;padding:15px;margin:8px 0 16px;border-radius:14px;border:1px solid #fcd116;background:#0a1f44;color:#fff;font-size:17px;box-sizing:border-box}
-button{background:linear-gradient(90deg,#fcd116 0 50%,#003893 50% 75%,#ce1126 75% 100%);border:0;font-weight:bold;font-size:19px;color:#fff;text-shadow:1px 1px 3px #000}
+body{background:linear-gradient(180deg,#003893,#071426 55%,#4a0710);color:#fff;font-family:Arial;margin:0;padding:26px 18px}
+body::before{content:'';position:fixed;top:0;left:0;right:0;height:14px;background:linear-gradient(90deg,#fcd116 0 50%,#003893 50% 75%,#ce1126 75%)}
+h2{text-align:center;color:#fcd116}.sub,.navidad{text-align:center}
+label{color:#fcd116;font-weight:bold}
+select,button,input{width:100%;padding:15px;margin:8px 0 16px;border-radius:14px;border:1px solid #fcd116;background:#0a1f44;color:#fff;font-size:17px;box-sizing:border-box}
+button{background:linear-gradient(90deg,#fcd116 0 50%,#003893 50% 75%,#ce1126 75%);border:0;font-weight:bold;font-size:19px;text-shadow:1px 1px 3px #000}
 .mejor{background:#fcd116;color:#04121f;text-shadow:none}
-.copiar{background:#003893;font-size:16px;padding:12px}
 .card{background:#0a1f44;border:1px solid #fcd116;border-radius:18px;padding:18px;text-align:center;margin-bottom:14px}
 .dir{font-size:34px;font-weight:bold}.conf{font-size:23px;color:#fcd116}
 .aviso{font-size:22px;font-weight:bold;padding:12px;border-radius:12px;margin:10px 0}
 .fuerte{background:#06351c;color:#00e676}.debil{background:#4a3200;color:#ffd54f}
-.row{display:flex;justify-content:space-between;padding:11px 4px;border-bottom:1px solid #33507f}
-.up{color:#00e676}.down{color:#ff5252}canvas{width:100%;height:190px;background:#061633;border-radius:12px}
-.vivo{color:#ff5252;font-weight:bold;animation:parpadeo 1s infinite}
-@keyframes parpadeo{50%{opacity:.25}}
-.borrar{background:#ce1126;color:#fff;font-size:15px;padding:11px}
-.nieve{position:fixed;top:-30px;z-index:9;pointer-events:none;animation:caer linear infinite}
-@keyframes caer{to{transform:translateY(110vh) rotate(360deg)}}
-#fotoVista{width:100%;border-radius:12px;display:none;margin:8px 0}
+.row{display:flex;justify-content:space-between;gap:10px;padding:11px 4px;border-bottom:1px solid #33507f;text-align:left}
+.up{color:#00e676}.down{color:#ff5252}
+canvas{width:100%;height:190px;background:#061633;border-radius:12px}
+#fotoVista{width:100%;border-radius:12px;display:none}
+.borrar{background:#ce1126}
 </style></head><body>
 <div class="navidad">🇨🇴🎅🎄⛄🎁🇨🇴</div>
 <h2>🤖 Señales IA de Sergio 📈</h2>
-<p class="sub">🇨🇴 Señal para la siguiente vela ⏱️❄️</p>
+<p class="sub">🇨🇴 Señal para la siguiente vela ⏱️</p>
 <label>🏦 Broker</label>
 <select id="broker"><option>🟢 Exnova</option><option>🔵 Binomo</option></select>
-<label>💱 Activo</label>
-<select id="activo"></select>
+<label>💱 Activo</label><select id="activo"></select>
 <label>⏱️ Vencimiento</label>
 <select id="vencimiento"><option value="1">1 minuto</option><option value="5">5 minutos</option><option value="15">15 minutos</option></select>
 <button onclick="analizar()">🔍 Analizar señal 🎁</button>
 <button class="mejor" onclick="buscarMejor()">🏆 Buscar mejor activo 🇨🇴</button>
-<div class="card" id="res">🎅👆 Toca Analizar<br><br>📉📈🕯️🎄</div>
+<div class="card" id="res">🎅👆 Toca Analizar</div>
 <div class="card">
 <div style="font-size:24px;font-weight:bold;color:#fcd116">📸 Escáner IA de foto</div>
-<p>Sube la foto del gráfico y te digo si va a subir o bajar 🕯️</p>
-<input type="file" id="foto" accept="image/*" onchange="analizarFoto(event)">
+<p>Sube la foto del gráfico 🕯️</p>
+<input type="file" id="foto" accept="image/*">
 <img id="fotoVista">
 <div id="escannerRes">📷 Esperando tu foto...</div>
 </div>
 <div class="card" id="historial"></div>
 <button class="borrar" onclick="borrarHistorial()">🗑️ Borrar historial</button>
-<div class="navidad">🇨🇴❄️⛄🎄🎅🇨🇴</div>
 <script>
-Telegram.WebApp.ready();Telegram.WebApp.expand();
-for(let i=0;i<30;i++){let s=document.createElement('div');s.className='nieve';s.textContent=['❄️','❅','✨'][i%3];s.style.left=Math.random()*100+'vw';s.style.fontSize=(12+Math.random()*14)+'px';s.style.animationDuration=(5+Math.random()*7)+'s';s.style.animationDelay=(-Math.random()*10)+'s';document.body.appendChild(s)}
-const banderas={EUR:'🇪🇺',USD:'🇺🇸',GBP:'🇬🇧',JPY:'🇯🇵',CHF:'🇨🇭',AUD:'🇦🇺',CAD:'🇨🇦',NZD:'🇳🇿',MXN:'🇲🇽',BRL:'🇧🇷',ZAR:'🇿🇦',TRY:'🇹🇷',INR:'🇮🇳',KRW:'🇰🇷',SGD:'🇸🇬',HKD:'🇭🇰',PLN:'🇵🇱',SEK:'🇸🇪',NOK:'🇳🇴',DKK:'🇩🇰',RUB:'🇷🇺'};
-function grupo(n){let g=document.createElement('optgroup');g.label=n;activo.appendChild(g);return g}
+try{Telegram.WebApp.ready();Telegram.WebApp.expand()}catch(e){}
+const $=id=>document.getElementById(id);
+function grupo(n){let g=document.createElement('optgroup');g.label=n;$('activo').appendChild(g);return g}
 function opcion(g,v,t){let o=document.createElement('option');o.value=v;o.textContent=t;g.appendChild(o)}
 let g1=grupo('💱 FOREX OTC');
-'EUR/USD GBP/USD USD/JPY USD/CHF AUD/USD USD/CAD NZD/USD EUR/GBP EUR/JPY EUR/CHF EUR/AUD EUR/CAD EUR/NZD EUR/RUB USD/RUB GBP/JPY GBP/CHF GBP/AUD GBP/CAD GBP/NZD AUD/JPY AUD/CHF AUD/CAD AUD/NZD CAD/JPY CAD/CHF CHF/JPY NZD/JPY NZD/CHF NZD/CAD USD/MXN USD/BRL USD/ZAR USD/TRY USD/INR USD/KRW USD/SGD USD/HKD USD/PLN USD/SEK USD/NOK USD/DKK'.split(' ').forEach(p=>{let a=p.split('/')[0],b=p.split('/')[1];opcion(g1,(a=='USD'?b+'=X':a+b+'=X'),banderas[a]+' '+p+' '+banderas[b]+' OTC')});
-let g2=grupo('₿ CRIPTOS');
-opcion(g2,'IDX','📊 Crypto IDX');
-[['BTC','₿'],['ETH','♦️'],['BNB','🟡'],['SOL','🟣'],['XRP','✖️ Ripple'],['DOGE','🐶'],['ADA','🔵'],['LTC','Ł'],['AVAX','🔺'],['LINK','🔗'],['DOT','⚪ Polkadot'],['TRX','🔴 Tron'],['SHIB','🐕'],['RENDER','🎨'],['PEPE','🐸'],['FET','🤖'],['HBAR','ℏ Hedera'],['ATOM','⚛️ Cosmos'],['ONDO','🌊'],['TAO','🧠'],['PENGU','🐧 Pudgy'],['LUNC','🌙 Terra Classic'],['SUI','💧'],['NEAR','Ⓝ'],['UNI','🦄'],['APT','🅰️'],['ARB','🔵'],['OP','🔴'],['INJ','🥷'],['FIL','📁'],['ICP','♾️'],['ETC','♦️'],['XLM','⭐'],['VET','✔️'],['ALGO','⚫'],['POL','🟪 Polygon']].forEach(c=>opcion(g2,'B:'+c[0],c[1]+' '+c[0]+'/USD'));
-let g3=grupo('🥇 MATERIAS PRIMAS');
-[['GC=F','🥇 ORO OTC'],['SI=F','🥈 PLATA OTC'],['PL=F','⚪ PLATINO OTC'],['HG=F','🟠 COBRE OTC'],['CL=F','🛢️ PETRÓLEO WTI OTC'],['BZ=F','🛢️ PETRÓLEO BRENT OTC'],['NG=F','🔥 GAS NATURAL OTC'],['ZC=F','🌽 MAÍZ OTC'],['ZW=F','🌾 TRIGO OTC'],['KC=F','☕ CAFÉ OTC'],['CC=F','🍫 CACAO OTC'],['SB=F','🍬 AZÚCAR OTC']].forEach(c=>opcion(g3,c[0],c[1]));
-let g4=grupo('📊 ÍNDICES');
-[['^GSPC','🇺🇸 S&P 500'],['^DJI','🇺🇸 DOW JONES'],['^IXIC','🇺🇸 NASDAQ'],['^FTSE','🇬🇧 FTSE 100'],['^GDAXI','🇩🇪 DAX'],['^FCHI','🇫🇷 CAC 40'],['^N225','🇯🇵 NIKKEI 225'],['^HSI','🇭🇰 HANG SENG']].forEach(c=>opcion(g4,c[0],c[1]));
-let g5=grupo('🏢 ACCIONES');
-[['AAPL','🍎 APPLE'],['TSLA','🚗 TESLA'],['AMZN','📦 AMAZON'],['GOOGL','🔍 GOOGLE'],['MSFT','🪟 MICROSOFT'],['META','👤 META'],['NVDA','🎮 NVIDIA'],['NFLX','🎬 NETFLIX'],['DIS','🏰 DISNEY'],['NKE','👟 NIKE'],['MCD',"🍔 McDONALD'S"],['KO','🥤 COCA-COLA']].forEach(c=>opcion(g5,c[0],c[1]));
-const ema=(a,n)=>{let k=2/(n+1),e=a[0];for(let x of a)e=x*k+e*(1-k);return e};
-const sma=(a,n)=>a.slice(-n).reduce((s,x)=>s+x,0)/n;
-function rsi(c,n=14){let g=0,p=0;for(let i=c.length-n;i<c.length;i++){let d=c[i]-c[i-1];if(d>0)g+=d;else p-=d}return p==0?100:100-100/(1+g/p)}
-function estocastico(c,h,l,n=14){let hh=Math.max(...h.slice(-n)),ll=Math.min(...l.slice(-n));return (c.at(-1)-ll)/(hh-ll||1)*100}
-function analizarFoto(ev){
- let archivo=ev.target.files[0];if(!archivo)return;
- escannerRes.innerHTML='⏳ Escaneando tu foto... 📸🤖';
+'EUR/USD GBP/USD USD/JPY USD/CHF AUD/USD USD/CAD NZD/USD EUR/GBP EUR/JPY GBP/JPY AUD/JPY USD/MXN USD/BRL'.split(' ').forEach(p=>{let a=p.split('/')[0],b=p.split('/')[1];opcion(g1,a=='USD'?b+'=X':a+b+'=X',p+' OTC')});
+let g2=grupo('₿ CRIPTOS');opcion(g2,'IDX','📊 Crypto IDX');
+'BTC ETH BNB SOL XRP DOGE ADA LTC AVAX LINK DOT TRX SHIB RENDER PEPE FET HBAR ATOM ONDO TAO PENGU LUNC SUI NEAR UNI APT ARB OP INJ FIL ICP ETC XLM VET ALGO POL'.split(' ').forEach(c=>opcion(g2,'B:'+c,c+'/USD'));
+let g3=grupo('🥇 MATERIAS');
+[['GC=F','🥇 ORO OTC'],['SI=F','🥈 PLATA OTC'],['CL=F','🛢️ PETRÓLEO OTC'],['NG=F','🔥 GAS OTC'],['KC=F','☕ CAFÉ OTC']].forEach(c=>opcion(g3,c[0],c[1]));
+let g4=grupo('📊 ÍNDICES Y ACCIONES');
+[['^GSPC','S&P 500'],['^IXIC','NASDAQ'],['AAPL','🍎 APPLE'],['TSLA','🚗 TESLA'],['AMZN','📦 AMAZON'],['NVDA','🎮 NVIDIA']].forEach(c=>opcion(g4,c[0],c[1]));
+const ema=(a,n)=>{let k=2/(n+1),e=a[0];for(let v of a)e=v*k+e*(1-k);return e};
+const sma=(a,n)=>a.slice(-n).reduce((s,v)=>s+v,0)/n;
+function rsi(c){let g=0,p=0;for(let i=c.length-14;i<c.length;i++){let d=c[i]-c[i-1];d>0?g+=d:p-=d}return p?100-100/(1+g/p):100}
+function sonar(){try{let ctx=new(window.AudioContext||window.webkitAudioContext)();[0,.25,.5].forEach(t=>{let o=ctx.createOscillator(),g=ctx.createGain();o.frequency.value=880;o.connect(g);g.connect(ctx.destination);g.gain.value=.3;o.start(ctx.currentTime+t);o.stop(ctx.currentTime+t+.2)});navigator.vibrate&&navigator.vibrate([200,100,200])}catch(e){}}
+let stats=JSON.parse(localStorage.getItem('stats')||'{"g":0,"p":0}');
+function mostrarHistorial(){let t=stats.g+stats.p;$('historial').innerHTML='<b>🏆 Historial</b><div class="row"><span>✅ Ganadas</span><b class="up">'+stats.g+'</b></div><div class="row"><span>❌ Perdidas</span><b class="down">'+stats.p+'</b></div><div class="row"><span>📊 Acierto</span><b>'+(t?Math.round(stats.g/t*100):0)+'% de '+t+'</b></div>'}
+function borrarHistorial(){stats={g:0,p:0};localStorage.setItem('stats',JSON.stringify(stats));mostrarHistorial()}
+mostrarHistorial();
+$('foto').addEventListener('change',function(){
+ let archivo=this.files[0];if(!archivo)return;
+ $('escannerRes').innerHTML='⏳ Escaneando... 📸';
  let url=URL.createObjectURL(archivo);
- fotoVista.src=url;fotoVista.style.display='block';
+ $('fotoVista').src=url;$('fotoVista').style.display='block';
  let img=new Image();
  img.onload=function(){
-  let cv=document.createElement('canvas');
-  let escala=700/img.width;
-  cv.width=700;cv.height=Math.round(img.height*escala);
+  let cv=document.createElement('canvas');cv.width=700;cv.height=Math.round(img.height*700/img.width);
   let x=cv.getContext('2d');x.drawImage(img,0,0,cv.width,cv.height);
-  let datos=x.getImageData(0,0,cv.width,cv.height).data;
-  let columnas=6,centros=[],verdesUlt=0,rojosUlt=0,verdesTot=0,rojosTot=0;
-  for(let col=0;col<columnas;col++){
-   let sumaY=0,cuenta=0;
-   let x0=Math.floor(cv.width*0.05+col*cv.width*0.9/columnas);
-   let x1=Math.floor(cv.width*0.05+(col+1)*cv.width*0.9/columnas);
-   for(let py=Math.floor(cv.height*0.08);py<cv.height*0.92;py+=2){
-    for(let px=x0;px<x1;px+=2){
-     let i=(py*cv.width+px)*4,r=datos[i],g=datos[i+1],b=datos[i+2];
-     let verde=g>110&&g>r+45&&g>b+25;
-     let rojo=r>130&&r>g+55&&r>b+35;
-     if(verde||rojo){
-      sumaY+=py;cuenta++;
-      if(verde)verdesTot++;else rojosTot++;
-      if(col>=columnas-2){if(verde)verdesUlt++;else rojosUlt++}
-     }
+  let d=x.getImageData(0,0,cv.width,cv.height).data;
+  const esV=(r,g,b)=>g>110&&g>r+45&&g>b+25;
+  const esR=(r,g,b)=>r>130&&r>g+55&&r>b+35;
+  let centros=[],vUlt=0,rUlt=0,vTot=0,rTot=0;
+  for(let col=0;col<6;col++){
+   let suma=0,cuenta=0;
+   let x0=cv.width*(.05+col*.15),x1=cv.width*(.05+(col+1)*.15);
+   for(let py=cv.height*.08;py<cv.height*.92;py+=2)for(let px=x0;px<x1;px+=2){
+    let i=(Math.floor(py)*cv.width+Math.floor(px))*4;
+    if(esV(d[i],d[i+1],d[i+2])||esR(d[i],d[i+1],d[i+2])){
+     suma+=py;cuenta++;
+     if(esV(d[i],d[i+1],d[i+2])){vTot++;if(col>=4)vUlt++}else{rTot++;if(col>=4)rUlt++}
     }
    }
-   centros.push(cuenta>20?sumaY/cuenta:null);
+   centros.push(cuenta>20?suma/cuenta:null);
   }
-  let validos=centros.filter(v=>v!==null);
-  if(validos.length<3||verdesTot+rojosTot<100){
-   escannerRes.innerHTML='⚠️ No vi bien las velas<br>Mándame la foto más cerca del gráfico 🕯️';
-   return;
-  }
-  let tendencia=validos[0]-validos.at(-1);
-  let puntos=0;
-  if(tendencia>cv.height*0.03)puntos+=2;else if(tendencia<-cv.height*0.03)puntos-=2;
-  let mitad=validos[Math.floor(validos.length/2)];
-  if(mitad-validos.at(-1)>cv.height*0.02)puntos+=1;else if(mitad-validos.at(-1)<-cv.height*0.02)puntos-=1;
-  if(verdesUlt>rojosUlt*1.25)puntos+=2;else if(rojosUlt>verdesUlt*1.25)puntos-=2;
-  if(verdesTot>rojosTot*1.3)puntos+=1;else if(rojosTot>verdesTot*1.3)puntos-=1;
-  let arriba=Math.min(...validos),abajo=Math.max(...validos);
-  let posicion=(validos.at(-1)-arriba)/((abajo-arriba)||1);
-  // 2 y 3: ultima zona, mecha y tamano
-  let hist=new Array(20).fill(0),minY=cv.height,maxY=0,cuentaUlt=0,verdesZona=0,rojosZona=0;
-  for(let py=Math.floor(cv.height*0.08);py<cv.height*0.92;py+=2){
-   for(let px=Math.floor(cv.width*0.82);px<cv.width*0.95;px+=2){
-    let i=(py*cv.width+px)*4,r=datos[i],g=datos[i+1],b=datos[i+2];
-    let verde=g>110&&g>r+45&&g>b+25;
-    let rojo=r>130&&r>g+55&&r>b+35;
-    if(verde||rojo){
-     cuentaUlt++;if(verde)verdesZona++;else rojosZona++;
-     if(py<minY)minY=py;if(py>maxY)maxY=py;
-     hist[Math.min(19,Math.floor(py/cv.height*20))]++;
-    }
+  let v=centros.filter(z=>z!==null);
+  if(v.length<3||vTot+rTot<100){$('escannerRes').innerHTML='⚠️ No vi bien las velas, foto más cerca 🕯️';return}
+  let tendencia=v[0]-v[v.length-1],puntos=0;
+  if(tendencia>cv.height*.03)puntos+=2;else if(tendencia<-cv.height*.03)puntos-=2;
+  let mitad=v[Math.floor(v.length/2)];
+  if(mitad-v[v.length-1]>cv.height*.02)puntos++;else if(mitad-v[v.length-1]<-cv.height*.02)puntos--;
+  if(vUlt>rUlt*1.25)puntos+=2;else if(rUlt>vUlt*1.25)puntos-=2;
+  if(vTot>rTot*1.3)puntos++;else if(rTot>vTot*1.3)puntos--;
+  let arriba=Math.min(...v),abajo=Math.max(...v);
+  let posicion=(v[v.length-1]-arriba)/((abajo-arriba)||1);
+  let hist=new Array(20).fill(0),minY=cv.height,maxY=0,vZona=0,rZona=0;
+  for(let py=cv.height*.08;py<cv.height*.92;py+=2)for(let px=cv.width*.82;px<cv.width*.95;px+=2){
+   let i=(Math.floor(py)*cv.width+Math.floor(px))*4;
+   if(esV(d[i],d[i+1],d[i+2])||esR(d[i],d[i+1],d[i+2])){
+    esV(d[i],d[i+1],d[i+2])?vZona++:rZona++;
+    minY=Math.min(minY,py);maxY=Math.max(maxY,py);
+    hist[Math.min(19,Math.floor(py/cv.height*20))]++;
    }
   }
-  let altoUlt=cuentaUlt?maxY-minY:0;
-  let pico=hist.indexOf(Math.max(...hist));
-  let cuerpoArriba=pico*cv.height/20,cuerpoAbajo=(pico+1)*cv.height/20;
-  let mechaAbajo=cuentaUlt?maxY-cuerpoAbajo:0;
-  let mechaArriba=cuentaUlt?cuerpoArriba-minY:0;
+  let alto=maxY-minY,pico=hist.indexOf(Math.max(...hist));
+  let mechaAbajo=maxY-(pico+1)*cv.height/20;
+  let mechaArriba=pico*cv.height/20-minY;
   let mechaTxt='Sin mecha clara ↔️',mechaClase='';
-  if(mechaAbajo>cv.height*0.12&&mechaAbajo>mechaArriba*1.5){
-   puntos+=2;mechaTxt='Rechazo abajo, empuja SUBIDA 🟢';mechaClase='up';
-  }else if(mechaArriba>cv.height*0.12&&mechaArriba>mechaAbajo*1.5){
-   puntos-=2;mechaTxt='Rechazo arriba, empuja BAJADA 🔴';mechaClase='down';
-  }
+  if(mechaAbajo>cv.height*.12&&mechaAbajo>mechaArriba*1.5){puntos+=2;mechaTxt='Rechazo abajo 🟢';mechaClase='up'}
+  else if(mechaArriba>cv.height*.12&&mechaArriba>mechaAbajo*1.5){puntos-=2;mechaTxt='Rechazo arriba 🔴';mechaClase='down'}
   let velaTxt='Normal ↔️',velaClase='';
-  if(altoUlt>cv.height*0.28){
-   if(verdesZona>rojosZona){puntos+=1;velaTxt='Grande verde, fuerza SUBIDA 💪🟢';velaClase='up'}
-   else{puntos-=1;velaTxt='Grande roja, fuerza BAJADA 💪🔴';velaClase='down'}
-  }else if(altoUlt>0&&altoUlt<cv.height*0.08){
-   puntos+=puntos>0?-1:(puntos<0?1:0);
-   velaTxt='Chiquita, ya se cansó 😴';
-  }
-  // 4: soporte y resistencia
-  let toquesAbajo=validos.slice(0,-1).filter(v=>Math.abs(v-abajo)<cv.height*0.06).length;
-  let toquesArriba=validos.slice(0,-1).filter(v=>Math.abs(v-arriba)<cv.height*0.06).length;
+  if(alto>cv.height*.28){
+   if(vZona>rZona){puntos++;velaTxt='Grande verde 💪🟢';velaClase='up'}
+   else{puntos--;velaTxt='Grande roja 💪🔴';velaClase='down'}
+  }else if(alto>0&&alto<cv.height*.08){puntos+=puntos>0?-1:puntos<0?1:0;velaTxt='Chiquita, se cansó 😴'}
+  let toqAbajo=v.slice(0,-1).filter(z=>Math.abs(z-abajo)<cv.height*.06).length;
+  let toqArriba=v.slice(0,-1).filter(z=>Math.abs(z-arriba)<cv.height*.06).length;
   let srTxt='Sin zona clara ↔️',srClase='';
-  if(posicion>0.75&&toquesAbajo>=1){puntos+=1;srTxt='En SOPORTE, puede rebotar 🧱🟢';srClase='up'}
-  else if(posicion<0.25&&toquesArriba>=1){puntos-=1;srTxt='En RESISTENCIA, puede caer 🧱🔴';srClase='down'}
-  let rebote='',peligro=false;
-  if(puntos<0&&posicion>0.75&&tendencia<-cv.height*0.08){
-   peligro=true;puntos+=2;
-   rebote='⚠️ Ya bajó mucho, posible REBOTE para arriba 🟢<br>No persigas la bajada en el fondo';
-  }else if(puntos>0&&posicion<0.25&&tendencia>cv.height*0.08){
-   peligro=true;puntos-=2;
-   rebote='⚠️ Ya subió mucho, posible CAÍDA para abajo 🔴<br>No persigas la subida en el techo';
-  }
-  let dir=puntos>=0;
-  let conf=Math.min(88,55+Math.abs(puntos)*6);
+  if(posicion>.75&&toqAbajo>=1){puntos++;srTxt='En SOPORTE 🧱🟢';srClase='up'}
+  else if(posicion<.25&&toqArriba>=1){puntos--;srTxt='En RESISTENCIA 🧱🔴';srClase='down'}
+  let peligro=false,rebote='';
+  if(puntos<0&&posicion>.75&&tendencia<-cv.height*.08){peligro=true;puntos+=2;rebote='⚠️ Ya bajó mucho, posible REBOTE 🟢'}
+  else if(puntos>0&&posicion<.25&&tendencia>cv.height*.08){peligro=true;puntos-=2;rebote='⚠️ Ya subió mucho, posible CAÍDA 🔴'}
+  let dir=puntos>=0,conf=Math.min(88,55+Math.abs(puntos)*6);
   let fuerte=Math.abs(puntos)>=3&&!peligro;
-  escannerRes.innerHTML=`<div class="dir ${dir?'up':'down'}">${dir?'🟢 ⬆ SUBIDA':'🔴 ⬇ BAJADA'}</div><div class="conf">🎯 Confianza: ${conf}%</div><div class="aviso ${fuerte?'fuerte':'debil'}">${fuerte?'✅ ENTRAR en la siguiente vela':(peligro?'⚠️ NO ENTRAR • Posible rebote':'⚠️ NO ENTRAR • Foto no clara')}</div>${rebote?'<p><b>'+rebote+'</b></p>':''}<div class="row"><span>🟢 Velas verdes al final</span><b class="up">${verdesUlt}</b></div><div class="row"><span>🔴 Velas rojas al final</span><b class="down">${rojosUlt}</b></div><div class="row"><span>📈 Tendencia de la foto</span><b class="${tendencia>=0?'up':'down'}">${tendencia>=0?'Subiendo 🟢':'Bajando 🔴'}</b></div><div class="row"><span>🎢 Posición del precio</span><b>${posicion>0.75?'Abajo del todo ⬇️':(posicion<0.25?'Arriba del todo ⬆️':'En el medio ↔️')}</b></div><div class="row"><span>🕯️ Mecha de rechazo</span><b class="${mechaClase}">${mechaTxt}</b></div><div class="row"><span>💪 Última vela</span><b class="${velaClase}">${velaTxt}</b></div><div class="row"><span>🧱 Soporte / Resistencia</span><b class="${srClase}">${srTxt}</b></div>`;
+  $('escannerRes').innerHTML=
+  '<div class="dir '+(dir?'up':'down')+'">'+(dir?'🟢 ⬆ SUBIDA':'🔴 ⬇ BAJADA')+'</div>'+
+  '<div class="conf">🎯 Confianza: '+conf+'%</div>'+
+  '<div class="aviso '+(fuerte?'fuerte':'debil')+'">'+(fuerte?'✅ ENTRAR en la siguiente vela':peligro?'⚠️ NO ENTRAR • Posible rebote':'⚠️ NO ENTRAR • Foto no clara')+'</div>'+
+  (rebote?'<p><b>'+rebote+'</b></p>':'')+
+  '<div class="row"><span>🟢 Verdes al final</span><b class="up">'+vUlt+'</b></div>'+
+  '<div class="row"><span>🔴 Rojas al final</span><b class="down">'+rUlt+'</b></div>'+
+  '<div class="row"><span>📈 Tendencia</span><b class="'+(tendencia>=0?'up':'down')+'">'+(tendencia>=0?'Subiendo 🟢':'Bajando 🔴')+'</b></div>'+
+  '<div class="row"><span>🎢 Posición</span><b>'+(posicion>.75?'Abajo del todo ⬇️':posicion<.25?'Arriba del todo ⬆️':'En el medio ↔️')+'</b></div>'+
+  '<div class="row"><span>🕯️ Mecha de rechazo</span><b class="'+mechaClase+'">'+mechaTxt+'</b></div>'+
+  '<div class="row"><span>💪 Última vela</span><b class="'+velaClase+'">'+velaTxt+'</b></div>'+
+  '<div class="row"><span>🧱 Soporte / Resistencia</span><b class="'+srClase+'">'+srTxt+'</b></div>';
   if(fuerte)sonar();
  };
  img.src=url;
-}
-function dibujar(v){
- let cv=document.getElementById('graf');if(!cv)return;
- let x=cv.getContext('2d');
- cv.width=cv.offsetWidth*2;cv.height=380;
- let c=v.c.slice(-30);
- let o=c.map((cierre,i)=>i?v.c[v.c.length-30+i-1]||cierre:cierre);
- let h=c.map((cierre,i)=>Math.max(o[i],cierre));
- let l=c.map((cierre,i)=>Math.min(o[i],cierre));
- let min=Math.min(...l),max=Math.max(...h),rango=(max-min)||1;
- min-=rango*0.1;max+=rango*0.1;rango=max-min;
- let ancho=cv.width/c.length;
- let Y=p=>360-(p-min)/rango*340;
- x.strokeStyle='#33507f';x.lineWidth=1;
- for(let i=1;i<5;i++){x.beginPath();x.moveTo(0,i*76);x.lineTo(cv.width,i*76);x.stroke()}
- c.forEach((cierre,i)=>{
-  let sube=cierre>=o[i],color=sube?'#00e676':'#ff5252',cx=i*ancho+ancho/2;
-  let y1=Y(h[i]),y2=Y(l[i]);
-  if(y2-y1<16){let centro=(y1+y2)/2;y1=centro-8;y2=centro+8}
-  x.strokeStyle=color;x.lineWidth=4;x.beginPath();
-  x.moveTo(cx,y1-14);x.lineTo(cx,y2+14);x.stroke();
-  x.fillStyle=color;
-  x.fillRect(cx-ancho*0.36,y1,ancho*0.72,y2-y1);
-  if(i==c.length-1){
-   x.strokeStyle='#fcd116';x.lineWidth=5;
-   x.strokeRect(cx-ancho*0.5,y1-18,ancho,(y2-y1)+36);
-  }
- });
- let el=document.getElementById('precioVivo');
- if(el){
-  let ultimo=c.at(-1),apertura=o.at(-1);
-  el.innerHTML='<span class="vivo">🔴 EN VIVO</span> 🕯️ Velas analizadas<br>💲 Precio: <b class="'+(ultimo>=apertura?'up':'down')+'">'+ultimo.toPrecision(7)+'</b> '+(ultimo>=apertura?'🟢':'🔴');
- }
-}
-let intervaloVivo=null;
-function velasEnVivo(s,min){
- clearInterval(intervaloVivo);
- intervaloVivo=setInterval(async()=>{
-  if(!document.getElementById('graf')){clearInterval(intervaloVivo);return}
-  try{dibujar(await obtener(s,min))}catch(e){}
- },3000);
-}
-let stats=JSON.parse(localStorage.getItem('stats')||'{"g":0,"p":0}');
-function mostrarHistorial(){
- let total=stats.g+stats.p,pct=total?Math.round(stats.g/total*100):0;
- historial.innerHTML=`<div style="font-size:21px;font-weight:bold">🏆 Historial</div><div class="row"><span>✅ Ganadas</span><b class="up">${stats.g}</b></div><div class="row"><span>❌ Perdidas</span><b class="down">${stats.p}</b></div><div class="row"><span>📊 Acierto</span><b>${pct}% de ${total}</b></div>`;
-}
-function borrarHistorial(){stats={g:0,p:0};localStorage.setItem('stats',JSON.stringify(stats));mostrarHistorial()}
-mostrarHistorial();
-let textoSenal='';
-async function copiarSenal(){
- try{await navigator.clipboard.writeText(textoSenal);alert('✅ Señal copiada')}catch(e){prompt('Copia tu señal:',textoSenal)}
-}
-function sonar(){
- try{
-  let ctx=new (window.AudioContext||window.webkitAudioContext)();
-  [0,0.25,0.5].forEach(t=>{
-   let o=ctx.createOscillator(),g=ctx.createGain();
-   o.frequency.value=880;o.connect(g);g.connect(ctx.destination);
-   g.gain.setValueAtTime(0.3,ctx.currentTime+t);
-   o.start(ctx.currentTime+t);o.stop(ctx.currentTime+t+0.2);
-  });
-  if(navigator.vibrate)navigator.vibrate([200,100,200]);
- }catch(e){}
-}
-async function bajar(urls){
- let ultimo='';
- for(let u of urls){
-  try{
-   let r=await fetch(u);
-   if(!r.ok)throw new Error(r.status);
-   let j=await r.json();
-   if(j.contents)j=JSON.parse(j.contents);
-   return j;
-  }catch(e){ultimo=e.message}
- }
- throw new Error(ultimo);
-}
-async function velasBinance(sym,min){
- let j=await bajar([
-  'https://data-api.binance.vision/api/v3/klines?symbol='+sym+'&interval='+min+'m&limit=60',
-  'https://api.binance.com/api/v3/klines?symbol='+sym+'&interval='+min+'m&limit=60',
-  'https://api1.binance.com/api/v3/klines?symbol='+sym+'&interval='+min+'m&limit=60'
- ]);
- if(!Array.isArray(j))throw new Error('sin datos');
- return {o:j.map(v=>+v[1]),h:j.map(v=>+v[2]),l:j.map(v=>+v[3]),c:j.map(v=>+v[4])};
-}
+});
+async function bajar(urls){let err='';for(let u of urls){try{let r=await fetch(u);if(!r.ok)throw new Error(r.status);let j=await r.json();return j.contents?JSON.parse(j.contents):j}catch(e){err=e.message}}throw new Error(err)}
+async function binance(sym,min){let j=await bajar(['https://data-api.binance.vision/api/v3/klines?symbol='+sym+'&interval='+min+'m&limit=60','https://api.binance.com/api/v3/klines?symbol='+sym+'&interval='+min+'m&limit=60']);return{o:j.map(z=>+z[1]),h:j.map(z=>+z[2]),l:j.map(z=>+z[3]),c:j.map(z=>+z[4])}}
 async function obtener(s,min){
- if(s=='IDX'){
-  let b=await velasBinance('BTCUSDT',min),e=await velasBinance('ETHUSDT',min);
-  return {o:b.o.map((v,i)=>v/b.c[0]+e.o[i]/e.c[0]),c:b.c.map((v,i)=>v/b.c[0]+e.c[i]/e.c[0]),h:b.h.map((v,i)=>v/b.c[0]+e.h[i]/e.c[0]),l:b.l.map((v,i)=>v/b.c[0]+e.l[i]/e.c[0]),btc:b.c.at(-1),eth:e.c.at(-1)};
- }
- if(s.startsWith('B:'))return await velasBinance(s.slice(2)+'USDT',min);
+ if(s=='IDX'){let b=await binance('BTCUSDT',min),e=await binance('ETHUSDT',min);let f=(a,c)=>a.map((z,i)=>z/b.c[0]+c[i]/e.c[0]);return{o:f(b.o,e.o),c:f(b.c,e.c),h:f(b.h,e.h),l:f(b.l,e.l),btc:b.c[b.c.length-1],eth:e.c[e.c.length-1]}}
+ if(s.startsWith('B:'))return binance(s.slice(2)+'USDT',min);
  let urls=[];
- for(let host of ['query1','query2']){
-  let url='https://'+host+'.finance.yahoo.com/v8/finance/chart/'+encodeURIComponent(s)+'?interval='+min+'m&range=5d';
-  urls.push('https://api.allorigins.win/raw?url='+encodeURIComponent(url));
-  urls.push('https://api.allorigins.win/get?url='+encodeURIComponent(url));
-  urls.push('https://corsproxy.io/?url='+encodeURIComponent(url));
-  urls.push('https://api.codetabs.com/v1/proxy?quest='+encodeURIComponent(url));
-  urls.push('https://proxy.cors.sh/'+url);
-  urls.push('https://cors.eu.org/'+url);
- }
- let j=await bajar(urls);
- let q=j.chart.result[0].indicators.quote[0];
- let todos=q.close.map((x,i)=>x?i:-1).filter(i=>i>=0);
- let ok=todos.filter((idx,pos)=>pos==0||q.close[idx]!=q.close[todos[pos-1]]);
- if(ok.length<60)ok=todos;
- ok=ok.slice(-60);
- let c=ok.map(i=>q.close[i]);
- return {o:c.map((v,i)=>i?c[i-1]:v),c:c,h:c.map((v,i)=>Math.max(v,i?c[i-1]:v)),l:c.map((v,i)=>Math.min(v,i?c[i-1]:v))};
+ for(let host of['query1','query2']){let url='https://'+host+'.finance.yahoo.com/v8/finance/chart/'+encodeURIComponent(s)+'?interval='+min+'m&range=5d';urls.push('https://api.allorigins.win/raw?url='+encodeURIComponent(url),'https://corsproxy.io/?url='+encodeURIComponent(url),'https://api.codetabs.com/v1/proxy?quest='+encodeURIComponent(url))}
+ let j=await bajar(urls),q=j.chart.result[0].indicators.quote[0];
+ let idx=q.close.map((z,i)=>z?i:-1).filter(i=>i>=0);
+ let ok=idx.filter((z,i)=>i==0||q.close[z]!=q.close[idx[i-1]]);
+ if(ok.length<60)ok=idx;
+ let c=ok.slice(-60).map(i=>q.close[i]);
+ return{o:c.map((z,i)=>i?c[i-1]:z),c:c,h:c.map((z,i)=>Math.max(z,i?c[i-1]:z)),l:c.map((z,i)=>Math.min(z,i?c[i-1]:z))};
 }
 function puntaje(v){
- let c=v.c,h=v.h,l=v.l,macd=a=>ema(a,12)-ema(a,26);
- let r=rsi(c),est=estocastico(c,h,l);
- let votos={
-  "📈 EMA 8/21":ema(c,8)>ema(c,21),
-  "📊 SMA 5/20":sma(c,5)>sma(c,20),
-  "〰️ MACD 12/26/9":macd(c)>macd(c.slice(0,-1)),
-  "💪 ADX ±DI 14":(h.at(-1)-h.at(-2))>(l.at(-2)-l.at(-1)),
-  "⭐ Supertrend 10/3":c.at(-1)>sma(c,10),
-  ["🔥 RSI 14 ("+Math.round(r)+")"]:r>50,
-  "🎢 Bollinger 20/2":c.at(-1)>sma(c,20),
-  ["🎲 Estocástico ("+Math.round(est)+")"]:est>50
- };
- let total=Object.keys(votos).length;
+ let c=v.c,macd=a=>ema(a,12)-ema(a,26),r=rsi(c);
+ let hh=Math.max(...v.h.slice(-14)),ll=Math.min(...v.l.slice(-14));
+ let est=(c[c.length-1]-ll)/((hh-ll)||1)*100;
+ let votos={'📈 EMA 8/21':ema(c,8)>ema(c,21),'📊 SMA 5/20':sma(c,5)>sma(c,20),'〰️ MACD':macd(c)>macd(c.slice(0,-1)),'💪 ADX':(v.h.at(-1)-v.h.at(-2))>(v.l.at(-2)-v.l.at(-1)),'⭐ Supertrend':c.at(-1)>sma(c,10),['🔥 RSI ('+Math.round(r)+')']:r>50,'🎢 Bollinger':c.at(-1)>sma(c,20),['🎲 Estocástico ('+Math.round(est)+')']:est>50};
  let suben=Object.values(votos).filter(Boolean).length;
- let dir=suben>=total-suben,coinciden=Math.max(suben,total-suben);
- return {votos,total,dir,coinciden,conf:Math.round(coinciden/total*100)};
+ let dir=suben>=4,coinciden=Math.max(suben,8-suben);
+ return{votos,dir,coinciden,conf:Math.round(coinciden/8*100)};
 }
+function dibujar(v){
+ let cv=$('graf');if(!cv)return;let x=cv.getContext('2d');
+ cv.width=cv.offsetWidth*2;cv.height=380;
+ let c=v.c.slice(-30),o=c.map((z,i)=>i?v.c[v.c.length-30+i-1]:z);
+ let min=Math.min(...c,...o),max=Math.max(...c,...o),rango=(max-min)||1;
+ min-=rango*.1;max+=rango*.1;rango=max-min;
+ let ancho=cv.width/30,Y=p=>360-(p-min)/rango*340;
+ c.forEach((z,i)=>{let color=z>=o[i]?'#00e676':'#ff5252';let y1=Y(Math.max(z,o[i])),y2=Y(Math.min(z,o[i]));if(y2-y1<16){let m=(y1+y2)/2;y1=m-8;y2=m+8}x.strokeStyle=color;x.lineWidth=4;x.beginPath();x.moveTo(i*ancho+ancho/2,y1-14);x.lineTo(i*ancho+ancho/2,y2+14);x.stroke();x.fillStyle=color;x.fillRect(i*ancho+ancho*.14,y1,ancho*.72,y2-y1)});
+ $('precioVivo').innerHTML='🔴 EN VIVO 💲 <b>'+c.at(-1).toPrecision(7)+'</b>';
+}
+let vivo=null,temporizador=null;
 async function buscarMejor(){
- clearInterval(intervaloVivo);
- let min=+vencimiento.value;
- res.innerHTML='🏆 Buscando el mejor activo... 🇨🇴';
- let lista=['IDX','B:BTC','B:ETH','B:SOL','B:XRP','B:DOGE','B:ADA','B:LTC','B:PEPE','B:RENDER'];
+ let min=+$('vencimiento').value;$('res').innerHTML='🏆 Buscando...';
  let mejor=null;
- for(let s of lista){
-  try{
-   let p=puntaje(await obtener(s,min));
-   if(!mejor||p.conf>mejor.conf)mejor={s,conf:p.conf};
-  }catch(e){}
+ for(let s of['IDX','B:BTC','B:ETH','B:SOL','B:XRP','B:DOGE','B:ADA','B:PEPE']){
+  try{let p=puntaje(await obtener(s,min));if(!mejor||p.conf>mejor.conf)mejor={s,conf:p.conf}}catch(e){}
  }
- if(!mejor){res.innerHTML='⚠️ No pude buscar, prueba otra vez';return}
- activo.value=mejor.s;
- analizar();
+ if(!mejor){$('res').innerHTML='⚠️ No pude buscar';return}
+ $('activo').value=mejor.s;analizar();
 }
-let temporizador=null;
 async function analizar(){
- clearInterval(temporizador);clearInterval(intervaloVivo);
- let min=+vencimiento.value;
- res.innerHTML="⏳ Analizando 60 velas de "+min+" min... 🕯️🎄";
+ clearInterval(vivo);clearInterval(temporizador);
+ let min=+$('vencimiento').value,s=$('activo').value;
+ let nombre=$('activo').options[$('activo').selectedIndex].text;
+ $('res').innerHTML='⏳ Analizando 60 velas...';
  try{
- let s=activo.value,nombre=activo.options[activo.selectedIndex].text;
- let v=await obtener(s,min),c=v.c;
- if(c.length<25)throw new Error('pocas velas '+c.length);
- let {votos,total,dir,coinciden,conf}=puntaje(v);
- let fuerte=conf>=75;
- let idCuenta='cuenta'+Date.now();
- textoSenal='🇨🇴 Señales IA de Sergio\n'+broker.value+' • '+nombre+'\n'+(dir?'🟢 SUBIDA':'🔴 BAJADA')+' • '+min+' min\n🎯 Confianza: '+conf+'%\n'+(fuerte?'✅ ENTRAR en la siguiente vela':'⚠️ NO ENTRAR');
- let html=`<div id="precioVivo"></div><canvas id="graf"></canvas><div class="dir ${dir?'up':'down'}">${dir?'🟢 ⬆ SUBIDA 🎅':'🔴 ⬇ BAJADA 🎅'}</div><div class="conf">🎯 Confianza: ${conf}% 🎁</div><div class="aviso ${fuerte?'fuerte':'debil'}">${fuerte?'✅ ENTRAR • Señal fuerte':'⚠️ NO ENTRAR • Señal débil'}</div><p>${broker.value} • ${nombre} • ⏱️ ${min} min</p><p>✅ ${coinciden} de ${total} indicadores coinciden 🎄</p><button class="copiar" onclick="copiarSenal()">📋 Copiar señal</button>`;
- if(fuerte)html+=`<p id="${idCuenta}"></p>`;
- for(let k in votos)html+=`<div
+  let v=await obtener(s,min),p=puntaje(v),fuerte=p.conf>=75;
+  let html='<div id="precioVivo"></div><canvas id="graf"></canvas>'+
+  '<div class="dir '+(p.dir?'up':'down')+'">'+(p.dir?'🟢 ⬆ SUBIDA':'🔴 ⬇ BAJADA')+'</div>'+
+  '<div class="conf">🎯 Confianza: '+p.conf+'%</div>'+
+  '<div class="aviso '+(fuerte?'fuerte':'debil')+'">'+(fuerte?'✅ ENTRAR • Señal fuerte':'⚠️ NO ENTRAR • Señal débil')+'</div>'+
+  '<p>'+$('broker').value+' • '+nombre+' • ⏱️ '+min+' min</p><p>✅ '+p.coinciden+' de 8 indicadores</p>';
+  if(fuerte)html+='<p id="cuenta"></p>';
+  for(let k in p.votos)html+='<div class="row"><span>'+k+'</span><b class="'+(p.votos[k]?'up':'down')+'">'+(p.votos[k]?'Subida 🟢':'Bajada 🔴')+'</b></div>';
+  $('res').innerHTML=html;dibujar(v);
+  vivo=setInterval(async()=>{if(!$('graf'))return clearInterval(vivo);try{dibujar(await obtener(s,min))}catch(e){}},3000);
+  if(!fuerte)return;
+  let dur=min*60000,entradaHora=Math.ceil(Date.now()/dur)*dur;
+  if(entradaHora-Date.now()<5000)entradaHora+=dur;
+  let entrada=null,btcE=null,ethE=null,sono=false,fin=false;
+  temporizador=setInterval(async()=>{
+   let el=$('cuenta');if(!el)return clearInterval(temporizador);
+   let falta=Math.round((entradaHora-Date.now())/1000);
+   if(falta>0)el.innerHTML='⏳ <b>Entra en '+Math.floor(falta/60)+':'+String(falta%60).padStart(2,'0')+'</b>';
+   else if(entrada===null){
+    if(!sono){sono=true;sonar()}
+    try{let v0=await obtener(s,min);entrada=v0.c.at(-1);btcE=v0.btc;ethE=v0.eth}catch(e){entrada=v.c.at(-1);btcE=v.btc;ethE=v.eth}
+    el.innerHTML='🚀 <b>¡ENTRA AHORA!</b>';
+   }else if(Date.now()>=entradaHora+dur&&!fin){
+    fin=true;clearInterval(temporizador);
+    try{let v2=await obtener(s,min);let salida=s=='IDX'?(v2.btc/btcE+v2.eth/ethE)/2:v2.c.at(-1);let base=s=='IDX'?1:entrada;let gano=p.dir?salida>base:salida<base;gano?stats.g++:stats.p++;localStorage.setItem('stats',JSON.stringify(stats));mostrarHistorial();el.innerHTML=gano?'🏆 ¡GANÓ! ✅':'❌ Perdió'}catch(e){}
+   }else{let f=Math.round((entradaHora+dur-Date.now())/1000);el.innerHTML='🚀 <b>¡ENTRA AHORA!</b><br>⏳ Resultado en '+Math.floor(f/60)+':'+String(f%60).padStart(2,'0')}
+  },1000);
+ }catch(e){$('res').innerHTML='⚠️ Error: '+e.message}
+}
+</script></body></html>
