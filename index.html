@@ -163,13 +163,34 @@ $('foto').addEventListener('change',function(){
  };
  img.src=url;
 });
-async function bajar(urls){let err='';for(let u of urls){try{let r=await fetch(u);if(!r.ok)throw new Error(r.status);let j=await r.json();return j.contents?JSON.parse(j.contents):j}catch(e){err=e.message}}throw new Error(err)}
+async function bajar(urls){
+ let err='';
+ for(let vuelta=0;vuelta<2;vuelta++)for(let u of urls){
+  try{
+   let ctrl=new AbortController();setTimeout(()=>ctrl.abort(),7000);
+   let r=await fetch(u,{signal:ctrl.signal});if(!r.ok)throw new Error(r.status);
+   let j=await r.json();
+   let datos=j.contents?JSON.parse(j.contents):j;
+   if(datos&&datos.chart&&!datos.chart.result)throw new Error('sin datos');
+   return datos;
+  }catch(e){err=e.message}
+ }
+ throw new Error('servidores ocupados, toca otra vez');
+}
 async function binance(sym,min){let j=await bajar(['https://data-api.binance.vision/api/v3/klines?symbol='+sym+'&interval='+min+'m&limit=60','https://api.binance.com/api/v3/klines?symbol='+sym+'&interval='+min+'m&limit=60']);return{o:j.map(z=>+z[1]),h:j.map(z=>+z[2]),l:j.map(z=>+z[3]),c:j.map(z=>+z[4])}}
 async function obtener(s,min){
  if(s=='IDX'){let b=await binance('BTCUSDT',min),e=await binance('ETHUSDT',min);let f=(a,c)=>a.map((z,i)=>z/b.c[0]+c[i]/e.c[0]);return{o:f(b.o,e.o),c:f(b.c,e.c),h:f(b.h,e.h),l:f(b.l,e.l),btc:b.c[b.c.length-1],eth:e.c[e.c.length-1]}}
  if(s.startsWith('B:'))return binance(s.slice(2)+'USDT',min);
  let urls=[];
- for(let host of['query1','query2']){let url='https://'+host+'.finance.yahoo.com/v8/finance/chart/'+encodeURIComponent(s)+'?interval='+min+'m&range=5d';urls.push('https://api.allorigins.win/raw?url='+encodeURIComponent(url),'https://corsproxy.io/?url='+encodeURIComponent(url),'https://api.codetabs.com/v1/proxy?quest='+encodeURIComponent(url))}
+ for(let host of['query1','query2']){
+  let url='https://'+host+'.finance.yahoo.com/v8/finance/chart/'+encodeURIComponent(s)+'?interval='+min+'m&range=5d';
+  urls.push('https://api.allorigins.win/raw?url='+encodeURIComponent(url));
+  urls.push('https://api.allorigins.win/get?url='+encodeURIComponent(url));
+  urls.push('https://corsproxy.io/?url='+encodeURIComponent(url));
+  urls.push('https://api.codetabs.com/v1/proxy?quest='+encodeURIComponent(url));
+  urls.push('https://proxy.cors.sh/'+url);
+  urls.push('https://test.cors.workers.dev/?'+url);
+ }
  let j=await bajar(urls),q=j.chart.result[0].indicators.quote[0];
  let idx=q.close.map((z,i)=>z?i:-1).filter(i=>i>=0);
  let ok=idx.filter((z,i)=>i==0||q.close[z]!=q.close[idx[i-1]]);
@@ -239,6 +260,6 @@ async function analizar(){
     try{let v2=await obtener(s,min);let salida=s=='IDX'?(v2.btc/btcE+v2.eth/ethE)/2:v2.c.at(-1);let base=s=='IDX'?1:entrada;let gano=p.dir?salida>base:salida<base;gano?stats.g++:stats.p++;localStorage.setItem('stats',JSON.stringify(stats));mostrarHistorial();el.innerHTML=gano?'🏆 ¡GANÓ! ✅':'❌ Perdió'}catch(e){}
    }else{let f=Math.round((entradaHora+dur-Date.now())/1000);el.innerHTML='🚀 <b>¡ENTRA AHORA!</b><br>⏳ Resultado en '+Math.floor(f/60)+':'+String(f%60).padStart(2,'0')}
   },1000);
- }catch(e){$('res').innerHTML='⚠️ Error: '+e.message}
+ }catch(e){$('res').innerHTML='⚠️ '+e.message}
 }
 </script></body></html>
