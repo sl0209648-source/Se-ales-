@@ -18,6 +18,12 @@ button{background:linear-gradient(90deg,#00c853,#00e5ff);border:0;font-weight:bo
 .borrar{background:#26364d;color:#fff;font-size:15px;padding:11px}
 .nieve{position:fixed;top:-30px;z-index:9;pointer-events:none;animation:caer linear infinite}
 @keyframes caer{to{transform:translateY(110vh) rotate(360deg)}}
+.spinner{width:110px;height:110px;margin:25px auto;border-radius:50%;border:10px solid #26364d;border-top-color:#00e676;border-right-color:#00e5ff;animation:girar .8s linear infinite;position:relative}
+.spinner:after{content:"📈";position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:42px;animation:girar .8s linear infinite reverse}
+@keyframes girar{to{transform:rotate(360deg)}}
+.analizando{font-size:21px;font-weight:bold;color:#00e5ff}
+.puntos:after{content:"";animation:puntos 1.2s steps(4) infinite}
+@keyframes puntos{0%{content:""}25%{content:"."}50%{content:".."}75%{content:"..."}}
 </style></head><body>
 <div class="navidad">🎅🎄⛄🎁🦌🔔</div>
 <h2>🤖 Señales IA 📈</h2>
@@ -104,11 +110,16 @@ async function obtener(s){
  return {c:q.close.filter(x=>x).slice(-60),h:q.high.filter(x=>x).slice(-60),l:q.low.filter(x=>x).slice(-60)};
 }
 async function analizar(){
- res.innerHTML="⏳ Analizando 60 velas... 🕯️🎄";
+ let pasos=['🕯️ Leyendo 60 velas','📈 Analizando EMA','📊 Analizando SMA','〰️ Analizando MACD','💪 Analizando ADX','⭐ Analizando Supertrend','🔥 Analizando RSI','🎢 Analizando Bollinger','🎲 Analizando Estocástico','🎯 Calculando confianza'];
+ let paso=0;
+ res.innerHTML=`<div class="spinner"></div><div class="analizando"><span id="paso">${pasos[0]}</span><span class="puntos"></span></div><p>🎄 Espera un momento...</p>`;
+ let giro=setInterval(()=>{paso=(paso+1)%pasos.length;let el=document.getElementById('paso');if(el)el.textContent=pasos[paso]},450);
  try{
  let s=activo.value,nombre=activo.options[activo.selectedIndex].text;
  let v=await obtener(s),c=v.c,h=v.h,l=v.l;
  if(c.length<25)throw new Error('pocas velas '+c.length);
+ await new Promise(r=>setTimeout(r,1800));
+ clearInterval(giro);
  let macd=a=>ema(a,12)-ema(a,26);
  let r=rsi(c),est=estocastico(c,h,l);
  let votos={
@@ -151,6 +162,6 @@ async function analizar(){
    }catch(e){}
   }
  },1000);
- }catch(e){res.innerHTML="⚠️ Error: "+e.message+"<br>Prueba otro activo 🎄"}
+ }catch(e){clearInterval(giro);res.innerHTML="⚠️ Error: "+e.message+"<br>Prueba otro activo 🎄"}
 }
 </script></body></html>
