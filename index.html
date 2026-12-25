@@ -10,7 +10,7 @@ h1{font-size:38px;margin:6px 0}.sub{color:#b9c9dd;font-size:18px}
 label{display:block;text-align:left;margin:16px 4px 6px;color:#cfe0f2}
 select{width:100%;padding:16px;background:#12233d;color:#fff;border:1px solid #24405f;border-radius:14px;font-size:18px}
 #analizar{width:100%;padding:17px;margin-top:20px;border:0;border-radius:14px;font-size:20px;font-weight:bold;color:#062b1d;background:linear-gradient(90deg,#18e07a,#12c8d8)}
-.caja{background:#0d1d33;border:1px solid #1d3a5c;border-radius:18px;padding:16px;margin:16px 0;text-align:left;position:relative}
+.caja{background:#0d1d33;border:1px solid #1d3a5c;border-radius:18px;padding:16px;margin:16px 0;text-align:left}
 .senal{font-size:36px;font-weight:bold;text-align:center}
 .verde{color:#2ecc71}.rojo{color:#ff4757}.amarillo{color:#f1c40f}
 .fila{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid #1c3352}
@@ -25,17 +25,34 @@ select{width:100%;padding:16px;background:#12233d;color:#fff;border:1px solid #2
 <p class="sub">🎄 Señal para la siguiente vela ⏱️</p>
 
 <label>🏦 Broker</label>
-<select><option>🟢 Exnova</option><option>🟠 Quotex</option><option>🔵 Pocket Option</option></select>
+<select id="broker">
+<option>🟢 Exnova</option>
+<option>🟣 Binomo</option>
+<option>🟠 Quotex</option>
+<option>🔵 Pocket Option</option>
+<option>🔴 IQ Option</option>
+<option>🟡 Olymp Trade</option>
+</select>
 
 <label>💱 Activo ✨</label>
 <select id="activo">
+<option value="BTCUSDT|0">📊 Crypto IDX</option>
 <option value="EURUSDT|1">🇪🇺 EUR/USD 🇺🇸 OTC</option>
 <option value="BTCUSDT|0" selected>₿ BTC/USD</option>
 <option value="ETHUSDT|0">Ξ ETH/USD</option>
 <option value="GBPUSDT|1">🇬🇧 GBP/USD 🇺🇸 OTC</option>
+<option value="AUDUSDT|1">🇦🇺 AUD/USD 🇺🇸 OTC</option>
+<option value="EURUSDT|1">🇪🇺 EUR/USD 🇺🇸</option>
+<option value="GBPUSDT|1">🇬🇧 GBP/USD 🇺🇸</option>
+<option value="AUDUSDT|1">🇦🇺 AUD/USD 🇺🇸</option>
 <option value="SOLUSDT|0">◎ SOL/USD</option>
 <option value="XRPUSDT|0">✕ XRP/USD</option>
 <option value="DOGEUSDT|0">Ð DOGE/USD</option>
+<option value="ADAUSDT|0">₳ ADA/USD</option>
+<option value="BNBUSDT|0">🔶 BNB/USD</option>
+<option value="LTCUSDT|0">Ł LTC/USD</option>
+<option value="PAXGUSDT|0">🥇 Oro (XAU/USD)</option>
+<option value="ETHUSDT|0">📊 ETH IDX</option>
 </select>
 
 <label>⏱️ Vencimiento</label>
@@ -73,6 +90,7 @@ document.getElementById('analizar').onclick=async()=>{
  clearInterval(temporizador);
  const caja=document.getElementById('resultado');
  const minutos=+document.getElementById('vencimiento').value;
+ const broker=document.getElementById('broker').value;
  const [simbolo,invertir]=document.getElementById('activo').value.split('|');
  caja.innerHTML='<div class="caja centro">⏳ Analizando... ❄️</div>';
  try{
@@ -125,7 +143,7 @@ document.getElementById('analizar').onclick=async()=>{
    let el=document.getElementById('cuenta');if(!el)return;
    let falta=Math.round((entrada-Date.now())/1000);
    if(falta>0){
-    el.innerHTML=`⏳ <b>Entra en ${Math.floor(falta/60)}:${String(falta%60).padStart(2,'0')}</b><br>🎯 Prepara Exnova a ${minutos} min`;
+    el.innerHTML=`⏳ <b>Entra en ${Math.floor(falta/60)}:${String(falta%60).padStart(2,'0')}</b><br>🎯 Prepara ${broker} a ${minutos} min`;
    }else if(!precioEntrada){
     precioEntrada=+(await (await fetch(`https://api.binance.com/api/v3/ticker/price?symbol=${simbolo}`)).json()).price;
     el.innerHTML='🚀 <b>¡ENTRA AHORA!</b> 🎁';
