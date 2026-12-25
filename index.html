@@ -17,7 +17,7 @@ button{background:linear-gradient(90deg,#fcd116 0 50%,#003893 50% 75%,#ce1126 75
 .aviso{font-size:22px;font-weight:bold;padding:12px;border-radius:12px;margin:10px 0}
 .fuerte{background:#06351c;color:#00e676}.debil{background:#4a3200;color:#ffd54f}
 .row{display:flex;justify-content:space-between;padding:11px 4px;border-bottom:1px solid #33507f}
-.up{color:#00e676}.down{color:#ff5252}canvas{width:100%;height:180px}
+.up{color:#00e676}.down{color:#ff5252}canvas{width:100%;height:190px;background:#061633;border-radius:12px}
 .vivo{color:#ff5252;font-weight:bold;animation:parpadeo 1s infinite}
 @keyframes parpadeo{50%{opacity:.25}}
 .borrar{background:#ce1126;color:#fff;font-size:15px;padding:11px}
@@ -63,28 +63,30 @@ function estocastico(c,h,l,n=14){let hh=Math.max(...h.slice(-n)),ll=Math.min(...
 function dibujar(v){
  let cv=document.getElementById('graf');if(!cv)return;
  let x=cv.getContext('2d');
- cv.width=cv.offsetWidth*2;cv.height=360;
- let o=v.o.slice(-60),h=v.h.slice(-60),l=v.l.slice(-60),c=v.c.slice(-60);
+ cv.width=cv.offsetWidth*2;cv.height=380;
+ let o=v.o.slice(-30),h=v.h.slice(-30),l=v.l.slice(-30),c=v.c.slice(-30);
  let min=Math.min(...l),max=Math.max(...h),rango=(max-min)||1;
+ min-=rango*0.08;max+=rango*0.08;rango=max-min;
  let ancho=cv.width/c.length;
- let Y=p=>340-(p-min)/rango*320;
+ let Y=p=>360-(p-min)/rango*340;
  x.strokeStyle='#33507f';x.lineWidth=1;
- for(let i=1;i<5;i++){x.beginPath();x.moveTo(0,i*72);x.lineTo(cv.width,i*72);x.stroke()}
+ for(let i=1;i<5;i++){x.beginPath();x.moveTo(0,i*76);x.lineTo(cv.width,i*76);x.stroke()}
  c.forEach((cierre,i)=>{
   let sube=cierre>=o[i],color=sube?'#00e676':'#ff5252',cx=i*ancho+ancho/2;
-  x.strokeStyle=color;x.lineWidth=3;x.beginPath();x.moveTo(cx,Y(h[i]));x.lineTo(cx,Y(l[i]));x.stroke();
+  x.strokeStyle=color;x.lineWidth=4;x.beginPath();x.moveTo(cx,Y(h[i]));x.lineTo(cx,Y(l[i]));x.stroke();
   x.fillStyle=color;
   let y1=Y(Math.max(o[i],cierre)),y2=Y(Math.min(o[i],cierre));
-  x.fillRect(cx-ancho*0.34,y1,ancho*0.68,Math.max(4,y2-y1));
+  if(y2-y1<18){let centro=(y1+y2)/2;y1=centro-9;y2=centro+9}
+  x.fillRect(cx-ancho*0.36,y1,ancho*0.72,y2-y1);
   if(i==c.length-1){
-   x.strokeStyle='#fcd116';x.lineWidth=4;
-   x.strokeRect(cx-ancho*0.5,Math.min(Y(h[i]),y1)-6,ancho,Math.max(Y(l[i]),y2)-Math.min(Y(h[i]),y1)+12);
+   x.strokeStyle='#fcd116';x.lineWidth=5;
+   x.strokeRect(cx-ancho*0.5,Math.min(Y(h[i]),y1)-8,ancho,Math.max(Y(l[i]),y2)-Math.min(Y(h[i]),y1)+16);
   }
  });
  let el=document.getElementById('precioVivo');
  if(el){
   let ultimo=c.at(-1),apertura=o.at(-1);
-  el.innerHTML='<span class="vivo">🔴 EN VIVO</span> 🕯️ 60 velas analizadas<br>💲 Precio: <b class="'+(ultimo>=apertura?'up':'down')+'">'+ultimo.toPrecision(7)+'</b> '+(ultimo>=apertura?'🟢':'🔴');
+  el.innerHTML='<span class="vivo">🔴 EN VIVO</span> 🕯️ Velas analizadas<br>💲 Precio: <b class="'+(ultimo>=apertura?'up':'down')+'">'+ultimo.toPrecision(7)+'</b> '+(ultimo>=apertura?'🟢':'🔴');
  }
 }
 let intervaloVivo=null;
