@@ -13,6 +13,7 @@ button{background:linear-gradient(90deg,#00c853,#00e5ff);border:0;font-weight:bo
 .dir{font-size:34px;font-weight:bold}.conf{font-size:23px;color:#ffd54f}
 .aviso{font-size:22px;font-weight:bold;padding:12px;border-radius:12px;margin:10px 0}
 .fuerte{background:#06351c;color:#00e676}.debil{background:#4a3200;color:#ffd54f}
+.espera{background:#123a5c;color:#00e5ff}.ahora{background:#00c853;color:#04121f;font-size:26px}
 .row{display:flex;justify-content:space-between;padding:11px 4px;border-bottom:1px solid #26364d}
 .up{color:#00e676}.down{color:#ff5252}canvas{width:100%;height:110px}
 .borrar{background:#26364d;color:#fff;font-size:15px;padding:11px}
@@ -27,7 +28,7 @@ button{background:linear-gradient(90deg,#00c853,#00e5ff);border:0;font-weight:bo
 </style></head><body>
 <div class="navidad">🎅🎄⛄🎁🦌🔔</div>
 <h2>🤖 Señales IA 📈</h2>
-<p class="sub">🎄 Análisis en tiempo real • 1 minuto ⏱️❄️</p>
+<p class="sub">🎄 Señal para la siguiente vela • 1 minuto ⏱️❄️</p>
 <label>🏦 Broker</label>
 <select id="broker"><option>🟢 Exnova</option><option>🔵 Binomo</option></select>
 <label>💱 Activo</label>
@@ -109,7 +110,9 @@ async function obtener(s){
  let q=j.chart.result[0].indicators.quote[0];
  return {c:q.close.filter(x=>x).slice(-60),h:q.high.filter(x=>x).slice(-60),l:q.low.filter(x=>x).slice(-60)};
 }
+let temporizador=null;
 async function analizar(){
+ clearInterval(temporizador);
  let pasos=['🕯️ Leyendo 60 velas','📈 Analizando EMA','📊 Analizando SMA','〰️ Analizando MACD','💪 Analizando ADX','⭐ Analizando Supertrend','🔥 Analizando RSI','🎢 Analizando Bollinger','🎲 Analizando Estocástico','🎯 Calculando confianza'];
  let paso=0;
  res.innerHTML=`<div class="spinner"></div><div class="analizando"><span id="paso">${pasos[0]}</span><span class="puntos"></span></div><p>🎄 Espera un momento...</p>`;
@@ -128,39 +131,59 @@ async function analizar(){
   "〰️ MACD 12/26/9":macd(c)>macd(c.slice(0,-1)),
   "💪 ADX ±DI 14":(h.at(-1)-h.at(-2))>(l.at(-2)-l.at(-1)),
   "⭐ Supertrend 10/3":c.at(-1)>sma(c,10),
-  ["🔥 RSI 14 ("+Math.round(r)+")"]:r>50,
+  ["🔥 RSI 14 ("+Math.round(r)+")"]:(r<30?true:r>70?false:r>50),
   "🎢 Bollinger 20/2":c.at(-1)>sma(c,20),
-  ["🎲 Estocástico ("+Math.round(est)+")"]:est>50
+  ["🎲 Estocástico ("+Math.round(est)+")"]:(est<20?true:est>80?false:est>50)
  };
  let total=Object.keys(votos).length;
  let suben=Object.values(votos).filter(Boolean).length,baja=total-suben,dir=suben>=baja;
  let coinciden=Math.max(suben,baja),conf=Math.round(coinciden/total*100);
  let fuerte=conf>=75;
- let entrada=c.at(-1),btcEntrada=v.btc,ethEntrada=v.eth;
  let idCuenta='cuenta'+Date.now();
- let html=`<canvas id="graf"></canvas><div class="dir ${dir?'up':'down'}">${dir?'🟢 ⬆ SUBIDA 🎅':'🔴 ⬇ BAJADA 🎅'}</div><div class="conf">🎯 Confianza: ${conf}% 🎁</div><div class="aviso ${fuerte?'fuerte':'debil'}">${fuerte?'✅ ENTRAR • Señal fuerte':'⚠️ NO ENTRAR • Señal débil'}</div><p>${broker.value} • ${nombre} • ⏱️ 1 min</p><p>✅ ${coinciden} de ${total} indicadores coinciden 🎄</p>`;
- if(fuerte)html+=`<p id="${idCuenta}">⏳ Revisando resultado en 60s...</p>`;
+ let html=`<canvas id="graf"></canvas><div class="dir ${dir?'up':'down'}">${dir?'🟢 ⬆ SUBIDA 🎅':'🔴 ⬇ BAJADA 🎅'}</div><div class="conf">🎯 Confianza: ${conf}% 🎁</div><div class="aviso ${fuerte?'fuerte':'debil'}">${fuerte?'✅ ENTRAR en la siguiente vela':'⚠️ NO ENTRAR • Señal débil'}</div><p>${broker.value} • ${nombre} • ⏱️ 1 min</p><p>✅ ${coinciden} de ${total} indicadores coinciden 🎄</p>`;
+ if(fuerte)html+=`<div class="aviso espera" id="${idCuenta}">⏳ Calculando entrada...</div>`;
  for(let k in votos)html+=`<div class="row"><span>${k}</span><b class="${votos[k]?'up':'down'}">${votos[k]?'Subida 🟢':'Bajada 🔴'}</b></div>`;
  res.innerHTML=html;dibujar(c,dir);
  if(!fuerte)return;
- let seg=60;
- let temporizador=setInterval(async()=>{
-  seg--;
+ let espera=60-new Date().getSeconds();
+ if(espera<8)espera+=60;
+ temporizador=setInterval(async()=>{
   let el=document.getElementById(idCuenta);
-  if(el&&seg>0)el.textContent='⏳ Revisando resultado en '+seg+'s...';
-  if(seg<=0){
-   clearInterval(temporizador);
-   try{
-    let v2=await obtener(s),salida;
-    if(s=='IDX')salida=(v2.btc/btcEntrada+v2.eth/ethEntrada)/2,entrada=1;
-    else salida=v2.c.at(-1);
-    let gano=dir?salida>entrada:salida<entrada;
-    if(gano)stats.g++;else stats.p++;
-    localStorage.setItem('stats',JSON.stringify(stats));
-    mostrarHistorial();
-    if(el)el.innerHTML=gano?'🏆 ¡GANÓ! ✅':'❌ Perdió esta vez';
-   }catch(e){}
+  if(!el){clearInterval(temporizador);return}
+  if(espera>0){
+   el.className='aviso espera';
+   el.textContent='⏳ Prepara Exnova, entra en '+espera+'s'+(dir?' ⬆ SUBIDA':' ⬇ BAJADA');
+   espera--;
+   return;
   }
+  clearInterval(temporizador);
+  el.className='aviso ahora';
+  el.textContent=dir?'🚀 ¡ENTRA AHORA! ⬆ SUBIDA':'🚀 ¡ENTRA AHORA! ⬇ BAJADA';
+  try{Telegram.WebApp.HapticFeedback.notificationOccurred('success')}catch(e){}
+  let entrada,btcEntrada,ethEntrada;
+  try{
+   let v1=await obtener(s);
+   entrada=s=='IDX'?1:v1.c.at(-1);btcEntrada=v1.btc;ethEntrada=v1.eth;
+  }catch(e){entrada=c.at(-1);btcEntrada=v.btc;ethEntrada=v.eth}
+  let seg=60;
+  temporizador=setInterval(async()=>{
+   seg--;
+   let el2=document.getElementById(idCuenta);
+   if(el2&&seg>10)el2.textContent='⏳ Vela corriendo, faltan '+seg+'s';
+   if(seg<=0){
+    clearInterval(temporizador);
+    try{
+     let v2=await obtener(s),salida;
+     if(s=='IDX')salida=(v2.btc/btcEntrada+v2.eth/ethEntrada)/2;
+     else salida=v2.c.at(-1);
+     let gano=dir?salida>entrada:salida<entrada;
+     if(gano)stats.g++;else stats.p++;
+     localStorage.setItem('stats',JSON.stringify(stats));
+     mostrarHistorial();
+     if(el2){el2.className='aviso '+(gano?'fuerte':'debil');el2.textContent=gano?'🏆 ¡GANÓ! ✅':'❌ Perdió esta vez'}
+    }catch(e){}
+   }
+  },1000);
  },1000);
  }catch(e){clearInterval(giro);res.innerHTML="⚠️ Error: "+e.message+"<br>Prueba otro activo 🎄"}
 }
