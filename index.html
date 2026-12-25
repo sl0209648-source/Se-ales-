@@ -64,24 +64,27 @@ function dibujar(v){
  let cv=document.getElementById('graf');if(!cv)return;
  let x=cv.getContext('2d');
  cv.width=cv.offsetWidth*2;cv.height=380;
- let o=v.o.slice(-30),h=v.h.slice(-30),l=v.l.slice(-30),c=v.c.slice(-30);
+ let c=v.c.slice(-30);
+ let o=c.map((cierre,i)=>i?v.c[v.c.length-30+i-1]||cierre:cierre);
+ let h=c.map((cierre,i)=>Math.max(o[i],cierre));
+ let l=c.map((cierre,i)=>Math.min(o[i],cierre));
  let min=Math.min(...l),max=Math.max(...h),rango=(max-min)||1;
- min-=rango*0.08;max+=rango*0.08;rango=max-min;
+ min-=rango*0.1;max+=rango*0.1;rango=max-min;
  let ancho=cv.width/c.length;
  let Y=p=>360-(p-min)/rango*340;
  x.strokeStyle='#33507f';x.lineWidth=1;
  for(let i=1;i<5;i++){x.beginPath();x.moveTo(0,i*76);x.lineTo(cv.width,i*76);x.stroke()}
  c.forEach((cierre,i)=>{
   let sube=cierre>=o[i],color=sube?'#00e676':'#ff5252',cx=i*ancho+ancho/2;
-  let y1=Y(Math.max(o[i],cierre)),y2=Y(Math.min(o[i],cierre));
-  if(y2-y1<14){let centro=(y1+y2)/2;y1=centro-7;y2=centro+7}
+  let y1=Y(h[i]),y2=Y(l[i]);
+  if(y2-y1<16){let centro=(y1+y2)/2;y1=centro-8;y2=centro+8}
   x.strokeStyle=color;x.lineWidth=4;x.beginPath();
-  x.moveTo(cx,Math.min(Y(h[i]),y1-12));x.lineTo(cx,Math.max(Y(l[i]),y2+12));x.stroke();
+  x.moveTo(cx,y1-14);x.lineTo(cx,y2+14);x.stroke();
   x.fillStyle=color;
   x.fillRect(cx-ancho*0.36,y1,ancho*0.72,y2-y1);
   if(i==c.length-1){
    x.strokeStyle='#fcd116';x.lineWidth=5;
-   x.strokeRect(cx-ancho*0.5,y1-16,ancho,(y2-y1)+32);
+   x.strokeRect(cx-ancho*0.5,y1-18,ancho,(y2-y1)+36);
   }
  });
  let el=document.getElementById('precioVivo');
@@ -143,32 +146,15 @@ async function velasBinance(sym,min){
  if(!Array.isArray(j))throw new Error('sin datos');
  return {o:j.map(v=>+v[1]),h:j.map(v=>+v[2]),l:j.map(v=>+v[3]),c:j.map(v=>+v[4])};
 }
-async function monedaUSD(cur,min){
- if(cur=='USD')return {o:Array(60).fill(1),h:Array(60).fill(1),l:Array(60).fill(1),c:Array(60).fill(1)};
- return await velasBinance(cur+'USDT',min);
-}
-async function forexEnVivo(s,min){
- let codigo=s.replace('=X','');
- let base=codigo.length==3?'USD':codigo.slice(0,3);
- let cotiza=codigo.length==3?codigo:codigo.slice(3,6);
- let b=await monedaUSD(base,min),q=await monedaUSD(cotiza,min);
- let o=b.o.map((v,i)=>v/q.o[i]),c=b.c.map((v,i)=>v/q.c[i]);
- let h=c.map((v,i)=>Math.max(o[i],v,b.h[i]/q.l[i]));
- let l=c.map((v,i)=>Math.min(o[i],v,b.l[i]/q.h[i]));
- return {o,h,l,c};
-}
 async function obtener(s,min){
  if(s=='IDX'){
   let b=await velasBinance('BTCUSDT',min),e=await velasBinance('ETHUSDT',min);
   return {o:b.o.map((v,i)=>v/b.c[0]+e.o[i]/e.c[0]),c:b.c.map((v,i)=>v/b.c[0]+e.c[i]/e.c[0]),h:b.h.map((v,i)=>v/b.c[0]+e.h[i]/e.c[0]),l:b.l.map((v,i)=>v/b.c[0]+e.l[i]/e.c[0]),btc:b.c.at(-1),eth:e.c.at(-1)};
  }
  if(s.startsWith('B:'))return await velasBinance(s.slice(2)+'USDT',min);
- if(s.endsWith('=X')){
-  try{return await forexEnVivo(s,min)}catch(e){}
- }
  let urls=[];
  for(let host of ['query1','query2']){
-  let url='https://'+host+'.finance.yahoo.com/v8/finance/chart/'+encodeURIComponent(s)+'?interval='+min+'m&range='+(min==1?'1d':'5d');
+  let url='https://'+host+'.finance.yahoo.com/v8/finance/chart/'+encodeURIComponent(s)+'?interval='+min+'m&range=5d';
   urls.push('https://api.allorigins.win/raw?url='+encodeURIComponent(url));
   urls.push('https://api.allorigins.win/get?url='+encodeURIComponent(url));
   urls.push('https://corsproxy.io/?url='+encodeURIComponent(url));
@@ -178,8 +164,12 @@ async function obtener(s,min){
  }
  let j=await bajar(urls);
  let q=j.chart.result[0].indicators.quote[0];
- let ok=q.close.map((x,i)=>x?i:-1).filter(i=>i>=0).slice(-60);
- return {o:ok.map(i=>q.open[i]),c:ok.map(i=>q.close[i]),h:ok.map(i=>q.high[i]),l:ok.map(i=>q.low[i])};
+ let todos=q.close.map((x,i)=>x?i:-1).filter(i=>i>=0);
+ let ok=todos.filter((idx,pos)=>pos==0||q.close[idx]!=q.close[todos[pos-1]]);
+ if(ok.length<60)ok=todos;
+ ok=ok.slice(-60);
+ let c=ok.map(i=>q.close[i]);
+ return {o:c.map((v,i)=>i?c[i-1]:v),c:c,h:c.map((v,i)=>Math.max(v,i?c[i-1]:v)),l:c.map((v,i)=>Math.min(v,i?c[i-1]:v))};
 }
 function puntaje(v){
  let c=v.c,h=v.h,l=v.l,macd=a=>ema(a,12)-ema(a,26);
