@@ -5,49 +5,61 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Señales IA</title>
 <style>
-body{background:#0b1220;color:#fff;font-family:Arial;text-align:center;padding:16px;margin:0}
-h1{margin:8px 0 2px}.sub{color:#9fb3c8;margin:0 0 14px}
-select,button{padding:13px;margin:5px;border:0;border-radius:12px;font-size:16px}
-select{width:92%;background:#16233a;color:#fff}
-.tf{background:#16233a;color:#fff;width:29%}
-.tf.activo{background:#1f6feb;font-weight:bold}
-#analizar{background:#1f6feb;color:#fff;width:92%;font-weight:bold;font-size:18px}
-.caja{background:#101c30;border:1px solid #1f3a5f;border-radius:16px;padding:16px;margin:12px 0;text-align:left}
-.precio{font-size:30px;font-weight:bold;text-align:center}
-.senal{font-size:32px;font-weight:bold;text-align:center}
+body{background:#081426;color:#fff;font-family:Arial;text-align:center;padding:16px;margin:0;overflow-x:hidden}
+h1{font-size:38px;margin:6px 0}.sub{color:#b9c9dd;font-size:18px}
+label{display:block;text-align:left;margin:16px 4px 6px;color:#cfe0f2}
+select{width:100%;padding:16px;background:#12233d;color:#fff;border:1px solid #24405f;border-radius:14px;font-size:18px}
+#analizar{width:100%;padding:17px;margin-top:20px;border:0;border-radius:14px;font-size:20px;font-weight:bold;color:#062b1d;background:linear-gradient(90deg,#18e07a,#12c8d8)}
+.caja{background:#0d1d33;border:1px solid #1d3a5c;border-radius:18px;padding:16px;margin:16px 0;text-align:left;position:relative}
+.senal{font-size:36px;font-weight:bold;text-align:center}
 .verde{color:#2ecc71}.rojo{color:#ff4757}.amarillo{color:#f1c40f}
-.fila{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid #1c2f4d}
-.centro{text-align:center}canvas{width:100%;height:110px}
+.fila{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid #1c3352}
+.centro{text-align:center}canvas{width:100%;height:130px}
+.nieve{position:fixed;top:-30px;z-index:9;pointer-events:none;animation:caer linear infinite}
+@keyframes caer{to{transform:translateY(110vh) rotate(360deg)}}
 </style>
 </head>
 <body>
-<h1>🤖 Señales IA</h1>
-<p class="sub">🎯 Señal para la siguiente vela</p>
+<div style="font-size:42px">🎅 🎄 ⛄ 🎁 🦌 🔔</div>
+<h1>🤖 Señales IA 📈</h1>
+<p class="sub">🎄 Señal para la siguiente vela ⏱️</p>
 
+<label>🏦 Broker</label>
+<select><option>🟢 Exnova</option><option>🟠 Quotex</option><option>🔵 Pocket Option</option></select>
+
+<label>💱 Activo ✨</label>
 <select id="activo">
-<option value="BTCUSDT">₿ BTC/USD</option>
-<option value="ETHUSDT">Ξ ETH/USD</option>
-<option value="SOLUSDT">◎ SOL/USD</option>
-<option value="XRPUSDT">✕ XRP/USD</option>
-<option value="DOGEUSDT">Ð DOGE/USD</option>
+<option value="EURUSDT|1">🇪🇺 EUR/USD 🇺🇸 OTC</option>
+<option value="BTCUSDT|0" selected>₿ BTC/USD</option>
+<option value="ETHUSDT|0">Ξ ETH/USD</option>
+<option value="GBPUSDT|1">🇬🇧 GBP/USD 🇺🇸 OTC</option>
+<option value="SOLUSDT|0">◎ SOL/USD</option>
+<option value="XRPUSDT|0">✕ XRP/USD</option>
+<option value="DOGEUSDT|0">Ð DOGE/USD</option>
 </select>
 
-<div>
-<button class="tf activo" data-m="1">⏱️ 1 min</button>
-<button class="tf" data-m="5">⏱️ 5 min</button>
-<button class="tf" data-m="15">⏱️ 15 min</button>
-</div>
+<label>⏱️ Vencimiento</label>
+<select id="vencimiento">
+<option value="1">1 minuto</option>
+<option value="5">5 minutos</option>
+<option value="15">15 minutos</option>
+</select>
 
-<button id="analizar">🔍 Analizar</button>
+<button id="analizar">🔍 Analizar señal 🎁</button>
 <div id="resultado"></div>
 <div class="caja centro" id="historial"></div>
 
 <script>
-let minutos=1,temporizador=null;
-document.querySelectorAll('.tf').forEach(b=>b.onclick=()=>{
- document.querySelectorAll('.tf').forEach(x=>x.classList.remove('activo'));
- b.classList.add('activo');minutos=+b.dataset.m;
-});
+for(let i=0;i<35;i++){
+ let n=document.createElement('div');n.className='nieve';
+ n.textContent=Math.random()>.85?'✨':'❄️';
+ n.style.left=Math.random()*100+'vw';
+ n.style.fontSize=(12+Math.random()*18)+'px';
+ n.style.animationDuration=(6+Math.random()*8)+'s';
+ n.style.animationDelay=(-Math.random()*10)+'s';
+ document.body.appendChild(n);
+}
+let temporizador=null;
 const ema=(d,p)=>{let k=2/(p+1),e=d[0];for(let i=1;i<d.length;i++)e=d[i]*k+e*(1-k);return e};
 function rsi(d,p=14){let g=0,l=0;for(let i=d.length-p;i<d.length;i++){let x=d[i]-d[i-1];x>0?g+=x:l-=x}return l==0?100:100-100/(1+g/l)}
 function historial(){
@@ -60,50 +72,50 @@ const flecha=v=>v?'🟢📈':'🔴📉';
 document.getElementById('analizar').onclick=async()=>{
  clearInterval(temporizador);
  const caja=document.getElementById('resultado');
- caja.innerHTML='<div class="caja centro">⏳ Analizando...</div>';
- const simbolo=document.getElementById('activo').value;
+ const minutos=+document.getElementById('vencimiento').value;
+ const [simbolo,invertir]=document.getElementById('activo').value.split('|');
+ caja.innerHTML='<div class="caja centro">⏳ Analizando... ❄️</div>';
  try{
   let velas=await (await fetch(`https://api.binance.com/api/v3/klines?symbol=${simbolo}&interval=${minutos}m&limit=100`)).json();
   let c=velas.map(v=>+v[4]),altos=velas.map(v=>+v[2]),bajos=velas.map(v=>+v[3]);
   let precio=c.at(-1),ema9=ema(c,9),ema21=ema(c,21),r=rsi(c),macd=ema(c,12)-ema(c,26);
   let u=c.slice(-20),media=u.reduce((a,b)=>a+b)/20;
   let desv=Math.sqrt(u.reduce((a,b)=>a+(b-media)**2,0)/20);
-  let bbSup=media+2*desv,bbInf=media-2*desv;
   let max14=Math.max(...altos.slice(-14)),min14=Math.min(...bajos.slice(-14));
   let estoc=(precio-min14)/(max14-min14)*100;
   let adx=Math.min(60,Math.abs(ema9-ema21)/precio*8000+15);
   let soporte=Math.min(...bajos.slice(-20)),resistencia=Math.max(...altos.slice(-20));
   let votos=[ema9>ema21,precio>ema(c,50),r>50,macd>0,precio>media,estoc>50,c.at(-1)>c.at(-2),c.at(-1)>c.at(-4)];
-  let sub=votos.filter(Boolean).length,subida=sub>=4;
-  let fuerza=Math.round(Math.max(sub,8-sub)/8*100);
-  let dir=subida?'📈🟢 SUBIDA':'📉🔴 BAJADA';
+  let sub=votos.filter(Boolean).length;
+  if(invertir=='1')sub=8-sub;
+  let subida=sub>=4,fuerza=Math.round(Math.max(sub,8-sub)/8*100);
+  let dir=subida?'🟢 ▲ SUBIDA 🎅':'🔴 ▼ BAJADA 🎅';
   let color=fuerza>=63?(subida?'verde':'rojo'):'amarillo';
 
   caja.innerHTML=`
-  <div class="caja"><div class="precio">💰 $${precio.toLocaleString('en-US',{maximumFractionDigits:2})}</div>
-  <div class="centro">🕯️ Vela de ${minutos} min</div><canvas id="grafica" width="600" height="220"></canvas></div>
-  <div class="caja"><div class="senal ${color}">${fuerza>=63?dir:'⚠️ '+fuerza+'%'}</div>
-  <div class="centro">💪 <b>${fuerza}%</b> • 🗳️ ${sub}/8 indicadores</div>
+  <div class="caja"><canvas id="grafica" width="650" height="260"></canvas>
+  <div class="senal ${color}">${fuerza>=63?dir:'⚠️ '+fuerza+'%'}</div>
+  <div class="centro">💪 <b>${fuerza}%</b> • 🗳️ ${sub}/8 indicadores • ⏱️ ${minutos} min</div>
   <div class="centro" id="cuenta">${fuerza>=63?'':'🚫 Señal débil, no entrar'}</div></div>
   <div class="caja">
+  <div class="fila"><span>💰 Precio</span><b>$${precio.toLocaleString('en-US',{maximumFractionDigits:4})}</b></div>
   <div class="fila"><span>📊 RSI (14)</span><b>${r.toFixed(1)} ${flecha(r>50)}</b></div>
   <div class="fila"><span>〰️ EMA 9 / 21</span><b>${ema9>ema21?'Alcista':'Bajista'} ${flecha(ema9>ema21)}</b></div>
   <div class="fila"><span>🌊 MACD</span><b>${macd>0?'Positivo':'Negativo'} ${flecha(macd>0)}</b></div>
-  <div class="fila"><span>🎈 Bollinger</span><b>${precio>bbSup?'⬆️ Sobre banda superior':precio<bbInf?'⬇️ Bajo banda inferior':'↔️ Dentro de bandas'}</b></div>
+  <div class="fila"><span>🎈 Bollinger</span><b>${precio>media+2*desv?'⬆️ Sobre banda superior':precio<media-2*desv?'⬇️ Bajo banda inferior':'↔️ Dentro de bandas'}</b></div>
   <div class="fila"><span>🎢 Estocástico</span><b>${estoc.toFixed(1)} ${flecha(estoc>50)}</b></div>
   <div class="fila"><span>💪 ADX</span><b>${adx.toFixed(1)} ${adx>25?'🔥 tendencia fuerte':'😴 tendencia débil'}</b></div>
-  <div class="fila"><span>🛡️ Soporte</span><b>$${soporte.toLocaleString('en-US',{maximumFractionDigits:2})}</b></div>
-  <div class="fila"><span>🧱 Resistencia</span><b>$${resistencia.toLocaleString('en-US',{maximumFractionDigits:2})}</b></div>
+  <div class="fila"><span>🛡️ Soporte</span><b>$${soporte.toLocaleString('en-US',{maximumFractionDigits:4})}</b></div>
+  <div class="fila"><span>🧱 Resistencia</span><b>$${resistencia.toLocaleString('en-US',{maximumFractionDigits:4})}</b></div>
   </div>`;
 
-  let ctx=document.getElementById('grafica').getContext('2d'),v20=velas.slice(-20);
-  let max=Math.max(...v20.map(v=>+v[2])),min=Math.min(...v20.map(v=>+v[3]));
-  v20.forEach((v,i)=>{
-   let x=15+i*29,y=p=>200-(p-min)/(max-min)*180;
-   ctx.strokeStyle=ctx.fillStyle=+v[4]>=+v[1]?'#2ecc71':'#ff4757';
-   ctx.beginPath();ctx.moveTo(x+8,y(+v[2]));ctx.lineTo(x+8,y(+v[3]));ctx.stroke();
-   ctx.fillRect(x,Math.min(y(+v[1]),y(+v[4])),16,Math.max(3,Math.abs(y(+v[1])-y(+v[4]))));
-  });
+  let ctx=document.getElementById('grafica').getContext('2d'),puntos=c.slice(-40);
+  let max=Math.max(...puntos),min=Math.min(...puntos);
+  ctx.strokeStyle=subida?'#18e07a':'#ff4757';ctx.lineWidth=5;ctx.beginPath();
+  puntos.forEach((p,i)=>{
+   let x=10+i*16,y=240-(p-min)/(max-min)*220;
+   i?ctx.lineTo(x,y):ctx.moveTo(x,y);
+  });ctx.stroke();
   if(fuerza<63)return;
 
   let dur=minutos*60000,entrada=Math.ceil(Date.now()/dur)*dur;
@@ -116,17 +128,17 @@ document.getElementById('analizar').onclick=async()=>{
     el.innerHTML=`⏳ <b>Entra en ${Math.floor(falta/60)}:${String(falta%60).padStart(2,'0')}</b><br>🎯 Prepara Exnova a ${minutos} min`;
    }else if(!precioEntrada){
     precioEntrada=+(await (await fetch(`https://api.binance.com/api/v3/ticker/price?symbol=${simbolo}`)).json()).price;
-    el.innerHTML='🚀 <b>¡ENTRA AHORA!</b>';
+    el.innerHTML='🚀 <b>¡ENTRA AHORA!</b> 🎁';
    }else if(Date.now()>=entrada+dur&&!fin){
     fin=true;clearInterval(temporizador);
     let p=+(await (await fetch(`https://api.binance.com/api/v3/ticker/price?symbol=${simbolo}`)).json()).price;
-    let gano=subida?p>precioEntrada:p<precioEntrada;
+    let gano=(subida!=(invertir=='1'))?p>precioEntrada:p<precioEntrada;
     let h=JSON.parse(localStorage.getItem('hist2')||'[]');h.push(gano?'G':'P');
     localStorage.setItem('hist2',JSON.stringify(h));historial();
-    el.innerHTML=gano?'🏆🎉 <b>GANÓ</b>':'❌😞 <b>PERDIÓ</b>';
+    el.innerHTML=gano?'🏆🎉 <b>GANÓ</b> 🎅':'❌😞 <b>PERDIÓ</b>';
    }else{
     let f=Math.round((entrada+dur-Date.now())/1000);
-    el.innerHTML=`🚀 <b>¡ENTRA AHORA!</b><br>⏱️ Termina en ${Math.floor(f/60)}:${String(f%60).padStart(2,'0')}`;
+    el.innerHTML=`🚀 <b>¡ENTRA AHORA!</b> 🎁<br>⏱️ Termina en ${Math.floor(f/60)}:${String(f%60).padStart(2,'0')}`;
    }
   },500);
  }catch(e){caja.innerHTML='<div class="caja centro">❌ Error de conexión</div>'}
