@@ -46,13 +46,15 @@ const $=id=>document.getElementById(id);
 function grupo(n){let g=document.createElement('optgroup');g.label=n;$('activo').appendChild(g);return g}
 function opcion(g,v,t){let o=document.createElement('option');o.value=v;o.textContent=t;g.appendChild(o)}
 let g1=grupo('💱 FOREX OTC');
-'EUR/USD GBP/USD USD/JPY USD/CHF AUD/USD USD/CAD NZD/USD EUR/GBP EUR/JPY GBP/JPY AUD/JPY USD/MXN USD/BRL'.split(' ').forEach(p=>{let a=p.split('/')[0],b=p.split('/')[1];opcion(g1,a=='USD'?b+'=X':a+b+'=X',p+' OTC')});
+'EUR/USD GBP/USD USD/JPY USD/CHF AUD/USD USD/CAD NZD/USD EUR/GBP EUR/JPY EUR/CHF EUR/AUD EUR/CAD EUR/NZD EUR/RUB USD/RUB GBP/JPY GBP/CHF GBP/AUD GBP/CAD GBP/NZD AUD/JPY AUD/CHF AUD/CAD AUD/NZD CAD/JPY CAD/CHF CHF/JPY NZD/JPY NZD/CHF NZD/CAD USD/MXN USD/BRL USD/ZAR USD/TRY USD/INR USD/KRW USD/SGD USD/HKD USD/PLN USD/SEK USD/NOK USD/DKK'.split(' ').forEach(p=>{let a=p.split('/')[0],b=p.split('/')[1];opcion(g1,a=='USD'?b+'=X':a+b+'=X',p+' OTC')});
 let g2=grupo('₿ CRIPTOS');opcion(g2,'IDX','📊 Crypto IDX');
 'BTC ETH BNB SOL XRP DOGE ADA LTC AVAX LINK DOT TRX SHIB RENDER PEPE FET HBAR ATOM ONDO TAO PENGU LUNC SUI NEAR UNI APT ARB OP INJ FIL ICP ETC XLM VET ALGO POL'.split(' ').forEach(c=>opcion(g2,'B:'+c,c+'/USD'));
-let g3=grupo('🥇 MATERIAS');
-[['GC=F','🥇 ORO OTC'],['SI=F','🥈 PLATA OTC'],['CL=F','🛢️ PETRÓLEO OTC'],['NG=F','🔥 GAS OTC'],['KC=F','☕ CAFÉ OTC']].forEach(c=>opcion(g3,c[0],c[1]));
-let g4=grupo('📊 ÍNDICES Y ACCIONES');
-[['^GSPC','S&P 500'],['^IXIC','NASDAQ'],['AAPL','🍎 APPLE'],['TSLA','🚗 TESLA'],['AMZN','📦 AMAZON'],['NVDA','🎮 NVIDIA']].forEach(c=>opcion(g4,c[0],c[1]));
+let g3=grupo('🥇 MATERIAS PRIMAS');
+'GC=F:🥇 ORO OTC|SI=F:🥈 PLATA OTC|PL=F:⚪ PLATINO OTC|HG=F:🟠 COBRE OTC|CL=F:🛢️ PETRÓLEO WTI OTC|BZ=F:🛢️ PETRÓLEO BRENT OTC|NG=F:🔥 GAS NATURAL OTC|ZC=F:🌽 MAÍZ OTC|ZW=F:🌾 TRIGO OTC|KC=F:☕ CAFÉ OTC|CC=F:🍫 CACAO OTC|SB=F:🍬 AZÚCAR OTC'.split('|').forEach(c=>{let p=c.split(':');opcion(g3,p[0],p[1])});
+let g4=grupo('📊 ÍNDICES');
+'^GSPC:🇺🇸 S&P 500|^DJI:🇺🇸 DOW JONES|^IXIC:🇺🇸 NASDAQ|^FTSE:🇬🇧 FTSE 100|^GDAXI:🇩🇪 DAX|^FCHI:🇫🇷 CAC 40|^N225:🇯🇵 NIKKEI 225|^HSI:🇭🇰 HANG SENG'.split('|').forEach(c=>{let p=c.split(':');opcion(g4,p[0],p[1])});
+let g5=grupo('🏢 ACCIONES');
+'AAPL:🍎 APPLE|TSLA:🚗 TESLA|AMZN:📦 AMAZON|GOOGL:🔍 GOOGLE|MSFT:🪟 MICROSOFT|META:👤 META|NVDA:🎮 NVIDIA|NFLX:🎬 NETFLIX|DIS:🏰 DISNEY|NKE:👟 NIKE|MCD:🍔 McDONALDS|KO:🥤 COCA-COLA'.split('|').forEach(c=>{let p=c.split(':');opcion(g5,p[0],p[1])});
 const ema=(a,n)=>{let k=2/(n+1),e=a[0];for(let v of a)e=v*k+e*(1-k);return e};
 const sma=(a,n)=>a.slice(-n).reduce((s,v)=>s+v,0)/n;
 function rsi(c){let g=0,p=0;for(let i=c.length-14;i<c.length;i++){let d=c[i]-c[i-1];d>0?g+=d:p-=d}return p?100-100/(1+g/p):100}
