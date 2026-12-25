@@ -113,6 +113,45 @@ function analizarFoto(ev){
   if(verdesTot>rojosTot*1.3)puntos+=1;else if(rojosTot>verdesTot*1.3)puntos-=1;
   let arriba=Math.min(...validos),abajo=Math.max(...validos);
   let posicion=(validos.at(-1)-arriba)/((abajo-arriba)||1);
+  // 2 y 3: ultima zona, mecha y tamano
+  let hist=new Array(20).fill(0),minY=cv.height,maxY=0,cuentaUlt=0,verdesZona=0,rojosZona=0;
+  for(let py=Math.floor(cv.height*0.08);py<cv.height*0.92;py+=2){
+   for(let px=Math.floor(cv.width*0.82);px<cv.width*0.95;px+=2){
+    let i=(py*cv.width+px)*4,r=datos[i],g=datos[i+1],b=datos[i+2];
+    let verde=g>110&&g>r+45&&g>b+25;
+    let rojo=r>130&&r>g+55&&r>b+35;
+    if(verde||rojo){
+     cuentaUlt++;if(verde)verdesZona++;else rojosZona++;
+     if(py<minY)minY=py;if(py>maxY)maxY=py;
+     hist[Math.min(19,Math.floor(py/cv.height*20))]++;
+    }
+   }
+  }
+  let altoUlt=cuentaUlt?maxY-minY:0;
+  let pico=hist.indexOf(Math.max(...hist));
+  let cuerpoArriba=pico*cv.height/20,cuerpoAbajo=(pico+1)*cv.height/20;
+  let mechaAbajo=cuentaUlt?maxY-cuerpoAbajo:0;
+  let mechaArriba=cuentaUlt?cuerpoArriba-minY:0;
+  let mechaTxt='Sin mecha clara ↔️',mechaClase='';
+  if(mechaAbajo>cv.height*0.12&&mechaAbajo>mechaArriba*1.5){
+   puntos+=2;mechaTxt='Rechazo abajo, empuja SUBIDA 🟢';mechaClase='up';
+  }else if(mechaArriba>cv.height*0.12&&mechaArriba>mechaAbajo*1.5){
+   puntos-=2;mechaTxt='Rechazo arriba, empuja BAJADA 🔴';mechaClase='down';
+  }
+  let velaTxt='Normal ↔️',velaClase='';
+  if(altoUlt>cv.height*0.28){
+   if(verdesZona>rojosZona){puntos+=1;velaTxt='Grande verde, fuerza SUBIDA 💪🟢';velaClase='up'}
+   else{puntos-=1;velaTxt='Grande roja, fuerza BAJADA 💪🔴';velaClase='down'}
+  }else if(altoUlt>0&&altoUlt<cv.height*0.08){
+   puntos+=puntos>0?-1:(puntos<0?1:0);
+   velaTxt='Chiquita, ya se cansó 😴';
+  }
+  // 4: soporte y resistencia
+  let toquesAbajo=validos.slice(0,-1).filter(v=>Math.abs(v-abajo)<cv.height*0.06).length;
+  let toquesArriba=validos.slice(0,-1).filter(v=>Math.abs(v-arriba)<cv.height*0.06).length;
+  let srTxt='Sin zona clara ↔️',srClase='';
+  if(posicion>0.75&&toquesAbajo>=1){puntos+=1;srTxt='En SOPORTE, puede rebotar 🧱🟢';srClase='up'}
+  else if(posicion<0.25&&toquesArriba>=1){puntos-=1;srTxt='En RESISTENCIA, puede caer 🧱🔴';srClase='down'}
   let rebote='',peligro=false;
   if(puntos<0&&posicion>0.75&&tendencia<-cv.height*0.08){
    peligro=true;puntos+=2;
@@ -122,9 +161,9 @@ function analizarFoto(ev){
    rebote='⚠️ Ya subió mucho, posible CAÍDA para abajo 🔴<br>No persigas la subida en el techo';
   }
   let dir=puntos>=0;
-  let conf=Math.min(88,55+Math.abs(puntos)*7);
+  let conf=Math.min(88,55+Math.abs(puntos)*6);
   let fuerte=Math.abs(puntos)>=3&&!peligro;
-  escannerRes.innerHTML=`<div class="dir ${dir?'up':'down'}">${dir?'🟢 ⬆ SUBIDA':'🔴 ⬇ BAJADA'}</div><div class="conf">🎯 Confianza: ${conf}%</div><div class="aviso ${fuerte?'fuerte':'debil'}">${fuerte?'✅ ENTRAR en la siguiente vela':(peligro?'⚠️ NO ENTRAR • Posible rebote':'⚠️ NO ENTRAR • Foto no clara')}</div>${rebote?'<p><b>'+rebote+'</b></p>':''}<div class="row"><span>🟢 Velas verdes al final</span><b class="up">${verdesUlt}</b></div><div class="row"><span>🔴 Velas rojas al final</span><b class="down">${rojosUlt}</b></div><div class="row"><span>📈 Tendencia de la foto</span><b class="${tendencia>=0?'up':'down'}">${tendencia>=0?'Subiendo 🟢':'Bajando 🔴'}</b></div><div class="row"><span>🎢 Posición del precio</span><b>${posicion>0.75?'Abajo del todo ⬇️':(posicion<0.25?'Arriba del todo ⬆️':'En el medio ↔️')}</b></div>`;
+  escannerRes.innerHTML=`<div class="dir ${dir?'up':'down'}">${dir?'🟢 ⬆ SUBIDA':'🔴 ⬇ BAJADA'}</div><div class="conf">🎯 Confianza: ${conf}%</div><div class="aviso ${fuerte?'fuerte':'debil'}">${fuerte?'✅ ENTRAR en la siguiente vela':(peligro?'⚠️ NO ENTRAR • Posible rebote':'⚠️ NO ENTRAR • Foto no clara')}</div>${rebote?'<p><b>'+rebote+'</b></p>':''}<div class="row"><span>🟢 Velas verdes al final</span><b class="up">${verdesUlt}</b></div><div class="row"><span>🔴 Velas rojas al final</span><b class="down">${rojosUlt}</b></div><div class="row"><span>📈 Tendencia de la foto</span><b class="${tendencia>=0?'up':'down'}">${tendencia>=0?'Subiendo 🟢':'Bajando 🔴'}</b></div><div class="row"><span>🎢 Posición del precio</span><b>${posicion>0.75?'Abajo del todo ⬇️':(posicion<0.25?'Arriba del todo ⬆️':'En el medio ↔️')}</b></div><div class="row"><span>🕯️ Mecha de rechazo</span><b class="${mechaClase}">${mechaTxt}</b></div><div class="row"><span>💪 Última vela</span><b class="${velaClase}">${velaTxt}</b></div><div class="row"><span>🧱 Soporte / Resistencia</span><b class="${srClase}">${srTxt}</b></div>`;
   if(fuerte)sonar();
  };
  img.src=url;
@@ -289,38 +328,4 @@ async function analizar(){
  textoSenal='🇨🇴 Señales IA de Sergio\n'+broker.value+' • '+nombre+'\n'+(dir?'🟢 SUBIDA':'🔴 BAJADA')+' • '+min+' min\n🎯 Confianza: '+conf+'%\n'+(fuerte?'✅ ENTRAR en la siguiente vela':'⚠️ NO ENTRAR');
  let html=`<div id="precioVivo"></div><canvas id="graf"></canvas><div class="dir ${dir?'up':'down'}">${dir?'🟢 ⬆ SUBIDA 🎅':'🔴 ⬇ BAJADA 🎅'}</div><div class="conf">🎯 Confianza: ${conf}% 🎁</div><div class="aviso ${fuerte?'fuerte':'debil'}">${fuerte?'✅ ENTRAR • Señal fuerte':'⚠️ NO ENTRAR • Señal débil'}</div><p>${broker.value} • ${nombre} • ⏱️ ${min} min</p><p>✅ ${coinciden} de ${total} indicadores coinciden 🎄</p><button class="copiar" onclick="copiarSenal()">📋 Copiar señal</button>`;
  if(fuerte)html+=`<p id="${idCuenta}"></p>`;
- for(let k in votos)html+=`<div class="row"><span>${k}</span><b class="${votos[k]?'up':'down'}">${votos[k]?'Subida 🟢':'Bajada 🔴'}</b></div>`;
- res.innerHTML=html;dibujar(v);velasEnVivo(s,min);
- if(!fuerte)return;
- let dur=min*60000,entradaHora=Math.ceil(Date.now()/dur)*dur;
- if(entradaHora-Date.now()<5000)entradaHora+=dur;
- let entrada=null,btcEntrada=null,ethEntrada=null,revisado=false,sono=false;
- temporizador=setInterval(async()=>{
-  let el=document.getElementById(idCuenta);if(!el){clearInterval(temporizador);return}
-  let falta=Math.round((entradaHora-Date.now())/1000);
-  if(falta>0){
-   el.innerHTML='⏳ <b>Entra en '+Math.floor(falta/60)+':'+String(falta%60).padStart(2,'0')+'</b><br>🎯 Prepara '+broker.value+' a '+min+' min';
-  }else if(entrada===null){
-   if(!sono){sono=true;sonar()}
-   try{let v0=await obtener(s,min);entrada=v0.c.at(-1);btcEntrada=v0.btc;ethEntrada=v0.eth}catch(e){entrada=c.at(-1);btcEntrada=v.btc;ethEntrada=v.eth}
-   el.innerHTML='🚀 <b>¡ENTRA AHORA!</b> 🎁';
-  }else if(Date.now()>=entradaHora+dur&&!revisado){
-   revisado=true;clearInterval(temporizador);
-   try{
-    let v2=await obtener(s,min),salida;
-    if(s=='IDX')salida=(v2.btc/btcEntrada+v2.eth/ethEntrada)/2,entrada=1;
-    else salida=v2.c.at(-1);
-    let gano=dir?salida>entrada:salida<entrada;
-    if(gano)stats.g++;else stats.p++;
-    localStorage.setItem('stats',JSON.stringify(stats));
-    mostrarHistorial();
-    el.innerHTML=gano?'🏆 ¡GANÓ! ✅':'❌ Perdió esta vez';
-   }catch(e){}
-  }else{
-   let f=Math.round((entradaHora+dur-Date.now())/1000);
-   el.innerHTML='🚀 <b>¡ENTRA AHORA!</b> 🎁<br>⏳ Revisando resultado en '+Math.floor(f/60)+':'+String(f%60).padStart(2,'0');
-  }
- },1000);
- }catch(e){res.innerHTML="⚠️ Error: "+e.message+"<br>Prueba otro activo 🎄"}
-}
-</script></body></html>
+ for(let k in votos)html+=`<div
