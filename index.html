@@ -179,7 +179,12 @@ async function bajar(urls){
 }
 async function binance(sym,min){let j=await bajar(['https://data-api.binance.vision/api/v3/klines?symbol='+sym+'&interval='+min+'m&limit=60','https://api.binance.com/api/v3/klines?symbol='+sym+'&interval='+min+'m&limit=60']);return{o:j.map(z=>+z[1]),h:j.map(z=>+z[2]),l:j.map(z=>+z[3]),c:j.map(z=>+z[4])}}
 async function obtener(s,min){
- if(s=='IDX'){let b=await binance('BTCUSDT',min),e=await binance('ETHUSDT',min);let f=(a,c)=>a.map((z,i)=>z/b.c[0]+c[i]/e.c[0]);return{o:f(b.o,e.o),c:f(b.c,e.c),h:f(b.h,e.h),l:f(b.l,e.l),btc:b.c[b.c.length-1],eth:e.c[e.c.length-1]}}
+ if(s=='IDX'){
+  let monedas=[['BTCUSDT',.55],['ETHUSDT',.15],['SOLUSDT',.10],['XRPUSDT',.10],['BNBUSDT',.10]];
+  let datos=await Promise.all(monedas.map(m=>binance(m[0],min)));
+  let f=campo=>datos[0][campo].map((z,i)=>641*datos.reduce((suma,d,j)=>suma+monedas[j][1]*d[campo][i]/d.c[0],0));
+  return{o:f('o'),c:f('c'),h:f('h'),l:f('l')};
+ }
  if(s.startsWith('B:'))return binance(s.slice(2)+'USDT',min);
  let urls=[];
  for(let host of['query1','query2']){
@@ -210,12 +215,12 @@ function puntaje(v){
 function dibujar(v){
  let cv=$('graf');if(!cv)return;let x=cv.getContext('2d');
  cv.width=cv.offsetWidth*2;cv.height=380;
- let c=v.c.slice(-30),o=c.map((z,i)=>i?v.c[v.c.length-30+i-1]:z);
- let min=Math.min(...c,...o),max=Math.max(...c,...o),rango=(max-min)||1;
+ let o=v.o.slice(-30),h=v.h.slice(-30),l=v.l.slice(-30),c=v.c.slice(-30);
+ let min=Math.min(...l),max=Math.max(...h),rango=(max-min)||1;
  min-=rango*.1;max+=rango*.1;rango=max-min;
  let ancho=cv.width/30,Y=p=>360-(p-min)/rango*340;
- c.forEach((z,i)=>{let color=z>=o[i]?'#00e676':'#ff5252';let y1=Y(Math.max(z,o[i])),y2=Y(Math.min(z,o[i]));if(y2-y1<16){let m=(y1+y2)/2;y1=m-8;y2=m+8}x.strokeStyle=color;x.lineWidth=4;x.beginPath();x.moveTo(i*ancho+ancho/2,y1-14);x.lineTo(i*ancho+ancho/2,y2+14);x.stroke();x.fillStyle=color;x.fillRect(i*ancho+ancho*.14,y1,ancho*.72,y2-y1)});
- $('precioVivo').innerHTML='🔴 EN VIVO 💲 <b>'+c.at(-1).toPrecision(7)+'</b>';
+ c.forEach((z,i)=>{let color=z>=o[i]?'#00e676':'#ff5252';let y1=Y(Math.max(z,o[i])),y2=Y(Math.min(z,o[i]));if(y2-y1<6){let m=(y1+y2)/2;y1=m-3;y2=m+3}x.strokeStyle=color;x.lineWidth=4;x.beginPath();x.moveTo(i*ancho+ancho/2,Y(h[i]));x.lineTo(i*ancho+ancho/2,Y(l[i]));x.stroke();x.fillStyle=color;x.fillRect(i*ancho+ancho*.14,y1,ancho*.72,y2-y1)});
+ $('precioVivo').innerHTML='🔴 EN VIVO 💲 <b>'+c.at(-1).toFixed(3)+'</b>';
 }
 let vivo=null,temporizador=null;
 async function buscarMejor(){
@@ -246,18 +251,18 @@ async function analizar(){
   if(!fuerte)return;
   let dur=min*60000,entradaHora=Math.ceil(Date.now()/dur)*dur;
   if(entradaHora-Date.now()<5000)entradaHora+=dur;
-  let entrada=null,btcE=null,ethE=null,sono=false,fin=false;
+  let entrada=null,sono=false,fin=false;
   temporizador=setInterval(async()=>{
    let el=$('cuenta');if(!el)return clearInterval(temporizador);
    let falta=Math.round((entradaHora-Date.now())/1000);
    if(falta>0)el.innerHTML='⏳ <b>Entra en '+Math.floor(falta/60)+':'+String(falta%60).padStart(2,'0')+'</b>';
    else if(entrada===null){
     if(!sono){sono=true;sonar()}
-    try{let v0=await obtener(s,min);entrada=v0.c.at(-1);btcE=v0.btc;ethE=v0.eth}catch(e){entrada=v.c.at(-1);btcE=v.btc;ethE=v.eth}
+    try{let v0=await obtener(s,min);entrada=v0.c.at(-1)}catch(e){entrada=v.c.at(-1)}
     el.innerHTML='🚀 <b>¡ENTRA AHORA!</b>';
    }else if(Date.now()>=entradaHora+dur&&!fin){
     fin=true;clearInterval(temporizador);
-    try{let v2=await obtener(s,min);let salida=s=='IDX'?(v2.btc/btcE+v2.eth/ethE)/2:v2.c.at(-1);let base=s=='IDX'?1:entrada;let gano=p.dir?salida>base:salida<base;gano?stats.g++:stats.p++;localStorage.setItem('stats',JSON.stringify(stats));mostrarHistorial();el.innerHTML=gano?'🏆 ¡GANÓ! ✅':'❌ Perdió'}catch(e){}
+    try{let v2=await obtener(s,min);let salida=v2.c.at(-1);let gano=p.dir?salida>entrada:salida<entrada;gano?stats.g++:stats.p++;localStorage.setItem('stats',JSON.stringify(stats));mostrarHistorial();el.innerHTML=gano?'🏆 ¡GANÓ! ✅':'❌ Perdió'}catch(e){}
    }else{let f=Math.round((entradaHora+dur-Date.now())/1000);el.innerHTML='🚀 <b>¡ENTRA AHORA!</b><br>⏳ Resultado en '+Math.floor(f/60)+':'+String(f%60).padStart(2,'0')}
   },1000);
  }catch(e){$('res').innerHTML='⚠️ '+e.message}
