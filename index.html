@@ -51,7 +51,7 @@ function grupo(n){let g=document.createElement('optgroup');g.label=n;$('activo')
 function opcion(g,v,t){let o=document.createElement('option');o.value=v;o.textContent=t;g.appendChild(o)}
 const band={EUR:'🇪🇺',USD:'🇺🇸',GBP:'🇬🇧',JPY:'🇯🇵',CHF:'🇨🇭',AUD:'🇦🇺',CAD:'🇨🇦',NZD:'🇳🇿',RUB:'🇷🇺',MXN:'🇲🇽',BRL:'🇧🇷',ZAR:'🇿🇦',TRY:'🇹🇷',INR:'🇮🇳',KRW:'🇰🇷',SGD:'🇸🇬',HKD:'🇭🇰',PLN:'🇵🇱',SEK:'🇸🇪',NOK:'🇳🇴',DKK:'🇩🇰'};
 let g1=grupo('💱 FOREX OTC');
-'EUR/USD GBP/USD USD/JPY USD/CHF AUD/USD USD/CAD NZD/USD EUR/GBP EUR/JPY EUR/CHF EUR/AUD EUR/CAD EUR/NZD EUR/RUB USD/RUB GBP/JPY GBP/CHF GBP/AUD GBP/CAD GBP/NZD AUD/JPY AUD/CHF AUD/CAD AUD/NZD CAD/JPY CAD/CHF CHF/JPY NZD/JPY NZD/CHF NZD/CAD USD/MXN USD/BRL USD/ZAR USD/TRY USD/INR USD/KRW USD/SGD USD/HKD USD/PLN USD/SEK USD/NOK USD/DKK'.split(' ').forEach(p=>{let a=p.split('/')[0],b=p.split('/')[1];opcion(g1,a=='USD'?b+'=X':a+b+'=X',(band[a]||'')+(band[b]||'')+' '+p+' OTC')});
+'EUR/USD GBP/USD USD/JPY USD/CHF AUD/USD USD/CAD NZD/USD EUR/GBP EUR/JPY EUR/CHF EUR/AUD EUR/CAD EUR/NZD EUR/RUB USD/RUB GBP/JPY GBP/CHF GBP/AUD GBP/CAD GBP/NZD AUD/JPY AUD/CHF AUD/CAD AUD/NZD CAD/JPY CAD/CHF CHF/JPY NZD/JPY NZD/CHF NZD/CAD USD/MXN USD/BRL USD/ZAR USD/TRY USD/INR USD/KRW USD/SGD USD/HKD USD/PLN USD/SEK USD/NOK USD/DKK'.split(' ').forEach(p=>{let a=p.split('/')[0],b=p.split('/')[1];opcion(g1,'F:'+a+b,(band[a]||'')+(band[b]||'')+' '+p+' OTC')});
 let g2=grupo('₿ CRIPTOS');opcion(g2,'IDX','📊 Crypto IDX');
 'BTC ETH BNB SOL XRP DOGE ADA LTC AVAX LINK DOT TRX SHIB RENDER PEPE FET HBAR ATOM ONDO TAO PENGU LUNC SUI NEAR UNI APT ARB OP INJ FIL ICP ETC XLM VET ALGO POL'.split(' ').forEach(c=>opcion(g2,'B:'+c,'🪙 '+c+'/USD'));
 let g3=grupo('🥇 MATERIAS PRIMAS');
@@ -170,11 +170,19 @@ async function bajar(urls){
   let j=JSON.parse(await r.text());
   let datos=j.contents?(typeof j.contents=='string'?JSON.parse(j.contents):j.contents):j;
   if(datos&&datos.chart&&!datos.chart.result)throw new Error('sin datos');
+  if(datos&&datos.error&&datos.error.length)throw new Error(datos.error[0]);
   return datos;
  });
  try{return await Promise.any(intentos)}catch(e){throw new Error('servidores ocupados, toca otra vez')}
 }
 async function binance(sym,min){let j=await bajar(['https://data-api.binance.vision/api/v3/klines?symbol='+sym+'&interval='+min+'m&limit=60','https://api.binance.com/api/v3/klines?symbol='+sym+'&interval='+min+'m&limit=60']);return{o:j.map(z=>+z[1]),h:j.map(z=>+z[2]),l:j.map(z=>+z[3]),c:j.map(z=>+z[4])}}
+async function kraken(pair,min){
+ let j=await bajar(['https://api.kraken.com/0/public/OHLC?pair='+pair+'&interval='+min]);
+ let k=Object.keys(j.result).find(x=>x!='last');
+ let a=j.result[k].slice(-60);
+ if(a.length<30)throw new Error('sin velas');
+ return{o:a.map(z=>+z[1]),h:a.map(z=>+z[2]),l:a.map(z=>+z[3]),c:a.map(z=>+z[4])};
+}
 async function obtener(s,min){
  if(s=='IDX'){
   let monedas=[['BTCUSDT',.55],['ETHUSDT',.15],['SOLUSDT',.10],['XRPUSDT',.10],['BNBUSDT',.10]];
@@ -183,6 +191,11 @@ async function obtener(s,min){
   return{o:f('o'),c:f('c'),h:f('h'),l:f('l')};
  }
  if(s.startsWith('B:'))return binance(s.slice(2)+'USDT',min);
+ if(s.startsWith('F:')){
+  let pair=s.slice(2);
+  try{return await kraken(pair,min)}catch(e){}
+  s=pair.startsWith('USD')?pair.slice(3)+'=X':pair+'=X';
+ }
  let urls=[];
  for(let host of['query1','query2']){
   let url='https://'+host+'.finance.yahoo.com/v8/finance/chart/'+encodeURIComponent(s)+'?interval='+min+'m&range=5d';
@@ -195,6 +208,8 @@ async function obtener(s,min){
   urls.push('https://proxy.corsfix.com/?'+url);
   urls.push('https://corsproxy.org/?'+encodeURIComponent(url));
   urls.push('https://test.cors.workers.dev/?'+url);
+  urls.push('https://cors.isomorphic-git.org/'+url);
+  urls.push('https://cors.eu.org/'+url);
  }
  let j=await bajar(urls),q=j.chart.result[0].indicators.quote[0];
  let idx=q.close.map((z,i)=>z?i:-1).filter(i=>i>=0);
@@ -220,13 +235,13 @@ function dibujar(v){
  min-=rango*.1;max+=rango*.1;rango=max-min;
  let ancho=cv.width/30,Y=p=>360-(p-min)/rango*340;
  c.forEach((z,i)=>{let color=z>=o[i]?'#00e676':'#ff5252';let y1=Y(Math.max(z,o[i])),y2=Y(Math.min(z,o[i]));if(y2-y1<6){let m=(y1+y2)/2;y1=m-3;y2=m+3}x.strokeStyle=color;x.lineWidth=4;x.beginPath();x.moveTo(i*ancho+ancho/2,Y(h[i]));x.lineTo(i*ancho+ancho/2,Y(l[i]));x.stroke();x.fillStyle=color;x.fillRect(i*ancho+ancho*.14,y1,ancho*.72,y2-y1)});
- $('precioVivo').innerHTML='🔴 EN VIVO 💲 <b>'+c.at(-1).toFixed(3)+'</b>';
+ $('precioVivo').innerHTML='🔴 EN VIVO 💲 <b>'+c.at(-1).toFixed(5)+'</b>';
 }
 let vivo=null,temporizador=null;
 async function buscarMejor(){
  let min=+$('vencimiento').value;$('res').innerHTML='🏆 Buscando...';
  let mejor=null;
- for(let s of['IDX','B:BTC','B:ETH','B:SOL','B:XRP','B:DOGE','B:ADA','B:PEPE']){
+ for(let s of['IDX','B:BTC','B:ETH','B:SOL','B:XRP','B:DOGE','B:ADA','B:PEPE','F:EURUSD','F:GBPUSD','F:USDJPY','F:EURGBP']){
   try{let p=puntaje(await obtener(s,min));if(!mejor||p.conf>mejor.conf)mejor={s,conf:p.conf}}catch(e){}
  }
  if(!mejor){$('res').innerHTML='⚠️ No pude buscar';return}
