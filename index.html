@@ -24,7 +24,7 @@ canvas{width:100%;height:190px;background:#061633;border-radius:12px}
 </style></head><body>
 <div class="navidad">🇨🇴🎅🎄⛄🎁🇨🇴</div>
 <h2>🤖 Señales IA de Sergio 📈</h2>
-<p class="sub">🇨🇴 Señal para la siguiente vela ⏱️❄️</p>
+<p class="sub">🇨🇴 Espera 1 vela y entra en la siguiente ⏱️❄️</p>
 <label>🏦 Broker</label>
 <select id="broker"><option>🟢 Exnova</option><option>🔵 Binomo</option></select>
 <label>💱 Activo</label><select id="activo"></select>
@@ -138,7 +138,7 @@ $('foto').addEventListener('change',function(){
   $('escannerRes').innerHTML=
   '<div class="dir '+(dir?'up':'down')+'">'+(dir?'🟢 ⬆ SUBIDA':'🔴 ⬇ BAJADA')+'</div>'+
   '<div class="conf">🎯 Confianza: '+conf+'%</div>'+
-  '<div class="aviso '+(fuerte?'fuerte':'debil')+'">'+(fuerte?'✅ ENTRAR en la siguiente vela':peligro?'⚠️ NO ENTRAR • Posible rebote':'⚠️ NO ENTRAR • Foto no clara')+'</div>'+
+  '<div class="aviso '+(fuerte?'fuerte':'debil')+'">'+(fuerte?'✅ ESPERA 1 VELA Y ENTRA':peligro?'⚠️ NO ENTRAR • Posible rebote':'⚠️ NO ENTRAR • Foto no clara')+'</div>'+
   (fuerte?'<p id="cuentaEscaner" style="font-size:22px"></p>':'')+
   (rebote?'<p><b>'+rebote+'</b></p>':'')+
   '<div class="row"><span>🟢 Verdes al final</span><b class="up">'+vUlt+'</b></div>'+
@@ -150,7 +150,7 @@ $('foto').addEventListener('change',function(){
   '<div class="row"><span>🧱 Soporte / Resistencia</span><b class="'+srClase+'">'+srTxt+'</b></div>';
   if(fuerte){
    let min=+$('vencimiento').value,dur=min*60000;
-   let entradaHora=Math.ceil(Date.now()/dur)*dur;
+   let entradaHora=Math.ceil(Date.now()/dur)*dur+dur;
    if(entradaHora-Date.now()<5000)entradaHora+=dur;
    let sono=false;
    cuentaEscanerTimer=setInterval(()=>{
@@ -242,14 +242,14 @@ async function analizar(){
   let html='<div id="precioVivo"></div><canvas id="graf"></canvas>'+
   '<div class="dir '+(p.dir?'up':'down')+'">'+(p.dir?'🟢 ⬆ SUBIDA':'🔴 ⬇ BAJADA')+'</div>'+
   '<div class="conf">🎯 Confianza: '+p.conf+'%</div>'+
-  '<div class="aviso '+(fuerte?'fuerte':'debil')+'">'+(fuerte?'✅ ENTRAR • Señal fuerte':'⚠️ NO ENTRAR • Señal débil')+'</div>'+
+  '<div class="aviso '+(fuerte?'fuerte':'debil')+'">'+(fuerte?'✅ ESPERA 1 VELA Y ENTRA':'⚠️ NO ENTRAR • Señal débil')+'</div>'+
   '<p>'+$('broker').value+' • '+nombre+' • ⏱️ '+min+' min</p><p>✅ '+p.coinciden+' de 8 indicadores</p>';
   if(fuerte)html+='<p id="cuenta"></p>';
   for(let k in p.votos)html+='<div class="row"><span>'+k+'</span><b class="'+(p.votos[k]?'up':'down')+'">'+(p.votos[k]?'Subida 🟢':'Bajada 🔴')+'</b></div>';
   $('res').innerHTML=html;dibujar(v);
   vivo=setInterval(async()=>{if(!$('graf'))return clearInterval(vivo);try{dibujar(await obtener(s,min))}catch(e){}},3000);
   if(!fuerte)return;
-  let dur=min*60000,entradaHora=Math.ceil(Date.now()/dur)*dur;
+  let dur=min*60000,entradaHora=Math.ceil(Date.now()/dur)*dur+dur;
   if(entradaHora-Date.now()<5000)entradaHora+=dur;
   let entrada=null,sono=false,fin=false;
   temporizador=setInterval(async()=>{
