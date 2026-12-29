@@ -164,18 +164,15 @@ $('foto').addEventListener('change',function(){
  img.src=url;
 });
 async function bajar(urls){
- let err='';
- for(let vuelta=0;vuelta<2;vuelta++)for(let u of urls){
-  try{
-   let ctrl=new AbortController();setTimeout(()=>ctrl.abort(),7000);
-   let r=await fetch(u,{signal:ctrl.signal});if(!r.ok)throw new Error(r.status);
-   let j=await r.json();
-   let datos=j.contents?JSON.parse(j.contents):j;
-   if(datos&&datos.chart&&!datos.chart.result)throw new Error('sin datos');
-   return datos;
-  }catch(e){err=e.message}
- }
- throw new Error('servidores ocupados, toca otra vez');
+ let intentos=urls.map(async u=>{
+  let ctrl=new AbortController();setTimeout(()=>ctrl.abort(),12000);
+  let r=await fetch(u,{signal:ctrl.signal});if(!r.ok)throw new Error(r.status);
+  let j=JSON.parse(await r.text());
+  let datos=j.contents?(typeof j.contents=='string'?JSON.parse(j.contents):j.contents):j;
+  if(datos&&datos.chart&&!datos.chart.result)throw new Error('sin datos');
+  return datos;
+ });
+ try{return await Promise.any(intentos)}catch(e){throw new Error('servidores ocupados, toca otra vez')}
 }
 async function binance(sym,min){let j=await bajar(['https://data-api.binance.vision/api/v3/klines?symbol='+sym+'&interval='+min+'m&limit=60','https://api.binance.com/api/v3/klines?symbol='+sym+'&interval='+min+'m&limit=60']);return{o:j.map(z=>+z[1]),h:j.map(z=>+z[2]),l:j.map(z=>+z[3]),c:j.map(z=>+z[4])}}
 async function obtener(s,min){
@@ -189,11 +186,14 @@ async function obtener(s,min){
  let urls=[];
  for(let host of['query1','query2']){
   let url='https://'+host+'.finance.yahoo.com/v8/finance/chart/'+encodeURIComponent(s)+'?interval='+min+'m&range=5d';
+  urls.push(url);
   urls.push('https://api.allorigins.win/raw?url='+encodeURIComponent(url));
   urls.push('https://api.allorigins.win/get?url='+encodeURIComponent(url));
   urls.push('https://corsproxy.io/?url='+encodeURIComponent(url));
   urls.push('https://api.codetabs.com/v1/proxy?quest='+encodeURIComponent(url));
-  urls.push('https://proxy.cors.sh/'+url);
+  urls.push('https://api.cors.lol/?url='+encodeURIComponent(url));
+  urls.push('https://proxy.corsfix.com/?'+url);
+  urls.push('https://corsproxy.org/?'+encodeURIComponent(url));
   urls.push('https://test.cors.workers.dev/?'+url);
  }
  let j=await bajar(urls),q=j.chart.result[0].indicators.quote[0];
@@ -247,7 +247,7 @@ async function analizar(){
   if(fuerte)html+='<p id="cuenta"></p>';
   for(let k in p.votos)html+='<div class="row"><span>'+k+'</span><b class="'+(p.votos[k]?'up':'down')+'">'+(p.votos[k]?'Subida 🟢':'Bajada 🔴')+'</b></div>';
   $('res').innerHTML=html;dibujar(v);
-  vivo=setInterval(async()=>{if(!$('graf'))return clearInterval(vivo);try{dibujar(await obtener(s,min))}catch(e){}},3000);
+  vivo=setInterval(async()=>{if(!$('graf'))return clearInterval(vivo);try{dibujar(await obtener(s,min))}catch(e){}},5000);
   if(!fuerte)return;
   let dur=min*60000,entradaHora=Math.ceil(Date.now()/dur)*dur+dur;
   if(entradaHora-Date.now()<5000)entradaHora+=dur;
