@@ -177,7 +177,7 @@ async function bajar(urls){
 }
 async function binance(sym,min){let j=await bajar(['https://data-api.binance.vision/api/v3/klines?symbol='+sym+'&interval='+min+'m&limit=60','https://api.binance.com/api/v3/klines?symbol='+sym+'&interval='+min+'m&limit=60']);return{o:j.map(z=>+z[1]),h:j.map(z=>+z[2]),l:j.map(z=>+z[3]),c:j.map(z=>+z[4])}}
 async function kraken(pair,min){
- let j=await bajar(['https://api.kraken.com/0/public/OHLC?pair='+pair+'&interval='+min]);
+ let j=await bajar(['https://api.kraken.com/0/public/OHLC?pair='+pair+'&interval='+min+'&asset_class=forex','https://api.kraken.com/0/public/OHLC?pair='+pair+'&interval='+min]);
  let k=Object.keys(j.result).find(x=>x!='last');
  let a=j.result[k].slice(-60);
  if(a.length<30)throw new Error('sin velas');
