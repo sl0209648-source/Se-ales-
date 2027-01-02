@@ -987,3 +987,14 @@ async function binance(sym,min){
  throw new Error('sin datos');
 }
 </script>
+<script>
+async function binance(sym,min){
+ alert('Probando: '+sym+' a '+min+' min');
+ let base=sym.replace('USDT','');
+ let r=await fetch('https://data-api.binance.vision/api/v3/klines?symbol='+base+'USDT&interval='+min+'m&limit=60');
+ alert('Binance respondió: '+r.status);
+ let j=await r.json();
+ alert('Velas traídas: '+(Array.isArray(j)?j.length:JSON.stringify(j)));
+ return{o:j.map(z=>+z[1]),h:j.map(z=>+z[2]),l:j.map(z=>+z[3]),c:j.map(z=>+z[4])};
+}
+</script>
