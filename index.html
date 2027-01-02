@@ -909,3 +909,24 @@ function procesarFoto(file){
  img.src=URL.createObjectURL(file);
 }
 </script>
+<script>
+setInterval(function(){
+ var t=document.body.innerText;
+ var entra=[...document.querySelectorAll('*')].find(e=>e.children.length==0&&(e.textContent.includes('ENTRA AHORA')||e.textContent.includes('NO ENTRES')));
+ if(!entra)return;
+ var esSubida=/SUBIDA\s*\d+%/.test(t),esBajada=/BAJADA\s*\d+%/.test(t);
+ var tendBaja=/Tendencia 50\s*BAJADA/.test(t),tendSube=/Tendencia 50\s*SUBIDA/.test(t);
+ var emaBaja=/EMA 9\/21\s*BAJADA/.test(t),emaSube=/EMA 9\/21\s*SUBIDA/.test(t);
+ var macdBaja=/MACD\s*BAJADA/.test(t),macdSube=/MACD\s*SUBIDA/.test(t);
+ var votos=t.match(/(\d+)\s+de\s+8 indicadores/);
+ var pocos=votos&&parseInt(votos[1])<=4;
+ var contra=(esSubida&&tendBaja&&emaBaja&&macdBaja)||(esBajada&&tendSube&&emaSube&&macdSube);
+ if(contra||pocos){
+  entra.textContent='⛔ NO ENTRES - '+(contra?'va contra la tendencia':'solo '+(votos?votos[1]:'?')+' de 8 indicadores');
+  entra.style.color='#ff4444';
+ }else{
+  entra.textContent='✅ ENTRA AHORA';
+  entra.style.color='';
+ }
+},800);
+</script>
