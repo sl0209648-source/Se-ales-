@@ -513,3 +513,31 @@ obtener=async function(s,min){
  return filas.map(function(f){var p=f.split(',');return{o:+p[2],h:+p[3],l:+p[4],c:+p[5]}});
 };
 </script>
+<script>
+var obtenerViejo3=obtener;
+function simboloYahoo(c){
+ var indices={'^spx':'^GSPC','^ndq':'^IXIC','^dji':'^DJI','^rut':'^RUT','^ftse':'^FTSE','^dax':'^GDAXI','^cac':'^FCHI','^nkx':'^N225','^hsi':'^HSI','^aord':'^AXJO','^sx5e':'^STOXX50E'};
+ var materias={'xauusd':'GC=F','xagusd':'SI=F','cl.f':'CL=F','bz.f':'BZ=F','ng.f':'NG=F','cc.f':'CC=F','kc.f':'KC=F','ct.f':'CT=F','sb.f':'SB=F','pa.f':'PA=F','pl.f':'PL=F'};
+ if(indices[c])return indices[c];
+ if(materias[c])return materias[c];
+ if(/^[a-z]{6}$/.test(c))return c.toUpperCase()+'=X';
+ if(c.slice(-3)=='.us')return c.slice(0,-3).toUpperCase().replace('.','-');
+ return c.toUpperCase();
+}
+obtener=async function(s,min){
+ if(s.slice(0,2)!='S:')return obtenerViejo3(s,min);
+ var y=simboloYahoo(s.slice(2));
+ var intervalo=min>=15?'15m':(min>=5?'5m':'1m');
+ var url='https://query2.finance.yahoo.com/v8/finance/chart/'+encodeURIComponent(y)+'?interval='+intervalo+'&range=5d';
+ var r=await fetch('https://api.allorigins.win/raw?url='+encodeURIComponent(url));
+ var j=await r.json();
+ var q=j.chart.result[0].indicators.quote[0];
+ var v=[];
+ for(var i=0;i<q.close.length;i++){
+  if(q.close[i]!=null)v.push({o:q.open[i],h:q.high[i],l:q.low[i],c:q.close[i]});
+ }
+ v=v.slice(-60);
+ if(v.length<10)throw 0;
+ return v;
+};
+</script>
