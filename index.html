@@ -482,3 +482,20 @@ act('🔒 WTI/BRL Cerrado','S:cl.f');act('🔒 Bitcoin/BRL Cerrado','B:BTC');
 act('🔒 Apple Cerrado','S:aapl.us');act('🔒 Amazon Cerrado','S:amzn.us');
 act('🔒 NVIDIA Cerrado','S:nvda.us');
 </script>
+<script>
+var banderas={AUD:'🇦🇺',CAD:'🇨🇦',EUR:'🇪🇺',GBP:'🇬🇧',USD:'🇺🇸',JPY:'🇯🇵',NZD:'🇳🇿',CHF:'🇨🇭',THB:'🇹🇭',NOK:'🇳🇴',INR:'🇮🇳',ARS:'🇦🇷',BRL:'🇧🇷',COP:'🇨🇴',DOP:'🇩🇴',PLN:'🇵🇱',SEK:'🇸🇪',SGD:'🇸🇬',TRY:'🇹🇷',ZAR:'🇿🇦',PEN:'🇵🇪',BDT:'🇧🇩',BOB:'🇧🇴',CLP:'🇨🇱',IDR:'🇮🇩',MYR:'🇲🇾',NGN:'🇳🇬',PHP:'🇵🇭',SAR:'🇸🇦',VND:'🇻🇳',MXN:'🇲🇽'};
+for(var i=0;i<sel2.options.length;i++){
+ var op=sel2.options[i],t=op.text,fl='';
+ var codigos=t.match(/[A-Z]{3}/g)||[];
+ codigos.forEach(function(c){if(banderas[c]&&fl.indexOf(banderas[c])<0)fl+=banderas[c]});
+ if(!fl){
+  if(/GER/.test(t))fl='🇩🇪';else if(/FR 40/.test(t))fl='🇫🇷';
+  else if(/UK/.test(t))fl='🇬🇧';else if(/JP/.test(t))fl='🇯🇵';
+  else if(/HK/.test(t))fl='🇭🇰';else if(/AUS/.test(t))fl='🇦🇺';
+  else if(/EU 50/.test(t))fl='🇪🇺';else if(/Oro|XAU/.test(t))fl='🥇';
+  else if(/Plata|XAG/.test(t))fl='🥈';else if(op.value.slice(0,2)=='B:')fl='🪙';
+  else fl='🇺🇸';
+ }
+ op.text=fl+' '+t;
+}
+</script>
