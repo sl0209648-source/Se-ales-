@@ -278,3 +278,9 @@ function mostrarHistorial(){
 function borrarHistorial(){localStorage.removeItem('historial');mostrarHistorial()}
 mostrarHistorial();
 </script></body></html>
+<script>
+if(!$('activo').options.length){
+let lista=[['B:BTC','₿ Bitcoin'],['B:ETH','Ξ Ethereum'],['B:SOL','◎ Solana'],['B:XRP','✕ XRP'],['B:PEPE','🐸 Pepe'],['B:DOGE','🐶 Dogecoin'],['B:ADA','Cardano'],['B:LINK','Chainlink'],['B:AVAX','Avalanche'],['B:NEAR','NEAR'],['F:EURUSD','🇪🇺🇺🇸 EUR/USD'],['F:GBPUSD','🇬🇧🇺🇸 GBP/USD'],['F:USDJPY','🇺🇸🇯🇵 USD/JPY'],['F:EURGBP','🇪🇺🇬🇧 EUR/GBP'],['F:AUDCAD','🇦🇺🇨🇦 AUD/CAD'],['F:USDCAD','🇺🇸🇨🇦 USD/CAD'],['F:AUDUSD','🇦🇺🇺🇸 AUD/USD'],['F:EURJPY','🇪🇺🇯🇵 EUR/JPY'],['F:GBPJPY','🇬🇧🇯🇵 GBP/JPY'],['F:NZDUSD','🇳🇿🇺🇸 NZD/USD']];
+for(let a of lista){let o=document.createElement('option');o.value=a[0];o.text=a[1];$('activo').add(o)}
+}
+</script>
