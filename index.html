@@ -616,7 +616,7 @@ function simboloTV(a){
   return 'NASDAQ:'+a;
 }
 setInterval(()=>{
-  const sel=document.querySelector('select');
+  const sel=document.querySelectorAll('select')[1];
   if(!sel) return;
   const activo=sel.value;
   if(activo===ultimoActivo) return;
@@ -633,4 +633,24 @@ setInterval(()=>{
     hide_top_toolbar:false
   });
 },1000);
+</script>
+<script>
+simboloTV=function(v){
+  v=v.toUpperCase();
+  if(v.startsWith('B:')) return 'BINANCE:'+v.slice(2);
+  if(v.startsWith('F:')) return 'FX:'+v.slice(2);
+  let c=v.replace('S:','');
+  if(c==='XAUUSD') return 'OANDA:XAUUSD';
+  if(c==='XAGUSD') return 'OANDA:XAGUSD';
+  if(c==='^SPX') return 'SP:SPX';
+  if(c==='^NDQ') return 'NASDAQ:NDX';
+  if(c==='^DJI') return 'DJ:DJI';
+  if(c==='CL.F') return 'NYMEX:CL1!';
+  if(c==='BZ.F') return 'ICEEUR:BRN1!';
+  if(c==='NG.F') return 'NYMEX:NG1!';
+  if(c.length===6) return 'FX:'+c;
+  if(c.endsWith('.US')) return 'NASDAQ:'+c.replace('.US','');
+  return 'FX:'+c;
+};
+ultimoActivo='';
 </script>
