@@ -541,3 +541,30 @@ obtener=async function(s,min){
  return v;
 };
 </script>
+<script>
+var obtenerViejo4=obtener;
+obtener=async function(s,min){
+ if(s.slice(0,2)!='S:')return obtenerViejo4(s,min);
+ var y=simboloYahoo(s.slice(2));
+ var intervalo=min>=15?'15m':(min>=5?'5m':'1m');
+ var url='https://query2.finance.yahoo.com/v8/finance/chart/'+encodeURIComponent(y)+'?interval='+intervalo+'&range=5d';
+ var caminos=[url,
+  'https://corsproxy.io/?url='+encodeURIComponent(url),
+  'https://api.codetabs.com/v1/proxy?quest='+encodeURIComponent(url),
+  'https://api.allorigins.win/raw?url='+encodeURIComponent(url)];
+ for(var k=0;k<caminos.length;k++){
+  try{
+   var r=await fetch(caminos[k]);
+   var j=await r.json();
+   var q=j.chart.result[0].indicators.quote[0];
+   var v=[];
+   for(var i=0;i<q.close.length;i++){
+    if(q.close[i]!=null)v.push({o:q.open[i],h:q.high[i],l:q.low[i],c:q.close[i]});
+   }
+   v=v.slice(-60);
+   if(v.length>=10)return v;
+  }catch(e){}
+ }
+ throw 0;
+};
+</script>
