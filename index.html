@@ -874,3 +874,38 @@ function procesarFoto(file){
  img.src=URL.createObjectURL(file);
 }
 </script>
+<script>
+function procesarFoto(file){
+ if(!file)return;
+ var destino=[...document.querySelectorAll('*')].find(e=>e.children.length==0&&(e.textContent.includes('Esperando tu foto')||e.textContent.includes('Velas verdes')||e.textContent.includes('Pendiente')));
+ if(destino)destino.textContent='🔍 Analizando velas...';
+ var img=new Image();
+ img.onload=function(){
+  var c=document.createElement('canvas');c.width=800;c.height=Math.round(800*img.height/img.width);
+  var x=c.getContext('2d');x.drawImage(img,0,0,c.width,c.height);
+  var d=x.getImageData(0,0,c.width,c.height).data,cols=[];
+  for(var px=Math.floor(c.width*0.45);px<c.width*0.98;px+=4){
+   var v=0,r=0,sumaY=0,n=0;
+   for(var py=Math.floor(c.height*0.05);py<c.height*0.95;py+=2){
+    var i=(py*c.width+px)*4,R=d[i],G=d[i+1],B=d[i+2];
+    if(G>110&&G>R+35&&G>B+15){v++;sumaY+=py;n++;}
+    if(R>110&&R>G+35&&R>B+15){r++;sumaY+=py;n++;}
+   }
+   if(n>3)cols.push({y:sumaY/n,v:v,r:r});
+  }
+  if(cols.length<5){if(destino)destino.textContent='⚠️ No vi velas claras, manda la foto más de cerca';return;}
+  var tercio=Math.floor(cols.length/3);
+  var ini=cols.slice(0,tercio),ult=cols.slice(-tercio);
+  var yIni=ini.reduce((a,p)=>a+p.y,0)/ini.length;
+  var yUlt=ult.reduce((a,p)=>a+p.y,0)/ult.length;
+  var pendiente=(yUlt-yIni)/c.height;
+  var vU=ult.reduce((a,p)=>a+p.v,0),rU=ult.reduce((a,p)=>a+p.r,0);
+  var verdes=cols.reduce((a,p)=>a+p.v,0),rojos=cols.reduce((a,p)=>a+p.r,0);
+  var voto=pendiente*60+((rU-vU)/(rU+vU||1))*18+((rojos-verdes)/(rojos+verdes||1))*10;
+  var baja=voto>0;
+  var pct=Math.round(50+Math.min(35,Math.abs(voto)));
+  if(destino)destino.innerHTML='<img src="'+img.src+'" style="width:100%;border-radius:12px"><br><b style="font-size:24px">'+(baja?'🔴 BAJADA':'🟢 SUBIDA')+' '+pct+'%</b><br>Pendiente: '+(pendiente>0.02?'bajando ↘️':pendiente<-0.02?'subiendo ↗️':'de lado ➡️')+'<br>Últimas velas: 🟢'+vU+' 🔴'+rU+'<br>Total derecha: 🟢'+verdes+' 🔴'+rojos+(pct<60?'<br>⚠️ Muy flojo, mejor no entrar':'');
+ };
+ img.src=URL.createObjectURL(file);
+}
+</script>
