@@ -783,3 +783,19 @@ for(var i=0;i<22;i++){
  document.body.appendChild(r);
 });
 </script>
+<style>
+.billete2{position:fixed!important;top:-60px;z-index:99999!important;pointer-events:none;animation:caer2 linear infinite}
+@keyframes caer2{to{transform:translateY(115vh) rotate(360deg)}}
+</style>
+<script>
+for(var i=0;i<18;i++){
+ var b=document.createElement('div');
+ b.className='billete2';
+ b.textContent=['💵','💸','💰'][i%3];
+ b.style.left=(Math.random()*92)+'vw';
+ b.style.fontSize=(28+Math.random()*20)+'px';
+ b.style.animationDuration=(5+Math.random()*6)+'s';
+ b.style.animationDelay=(-Math.random()*8)+'s';
+ document.body.appendChild(b);
+}
+</script>
