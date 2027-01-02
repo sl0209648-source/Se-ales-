@@ -233,3 +233,48 @@ function dibujar(v){
  min-=rango*.1;max+=rango*.1;rango=max-min;
  let ancho=cv.width/30,Y=p=>360-(p-min)/rango*340;
  c.forEach((z,i)=>{let color=z>=o[i]?'#00e676':'#ff5252';let y1=Y(Math.max(z,o[i])),y
+'#00e676':'#ff5252';let y1=Y(Math.max(z,o[i])),y2=Y(Math.min(z,o[i]));if(y2-y1<6){let m=(y1+y2)/2;y1=m-3;y2=m+3}x.strokeStyle=color;x.lineWidth=4;x.beginPath();x.moveTo(i*ancho+ancho/2,Y(h[i]));x.line $('precioVivo').innerHTML='🔴 EN VIVO 💲 <b>'+c.at(-1).toFixed(5)+'</b>';
+}
+let vivo=null,temporizador=null;
+async function buscarMejor(){
+ let min=+$('vencimiento').value;$('res').innerHTML='🏆 Buscando...';
+ let mejor=null;
+ for(let s of['B:BTC','B:ETH','B:SOL','B:XRP','B:PEPE','F:EURUSD','F:GBPUSD','F:USDJPY','F:EURGBP','F:AUDCAD']){
+  try{let p=puntaje(await obtener(s,min));if(!mejor||p.conf>mejor.conf)mejor={s,conf:p.conf}}catch(e){}
+ }
+ if(!mejor){$('res').innerHTML='⚠️ No pude buscar';return}
+ $('activo').value=mejor.s;analizar();
+              }async function analizar(){
+ clearInterval(vivo);clearInterval(temporizador);
+ let min=+$('vencimiento').value,s=$('activo').value;
+ let nombre=$('activo').options[$('activo').selectedIndex].text;
+ $('res').innerHTML='⏳ Analizando 60 velas...';
+ try{
+  let v=await obtener(s,min),p=puntaje(v),fuerte=p.conf>=75;
+  let html='<div id="precioVivo"></div><canvas id="graf"></canvas>'+
+  '<div class="dir '+(p.dir?'up':'down')+'">'+(p.dir?'🟢 ⬆ SUBIDA':'🔴 ⬇ BAJADA')+'</div>'+
+  '<div class="conf">🎯 Confianza: '+p.conf+'%</div>'+
+  '<div class="aviso '+(fuerte?'fuerte':'debil')+'">'+(fuerte?'✅ ESPERA 1 VELA Y ENTRA':'⚠️ NO ENTRAR • Señal débil')+'</div>'+
+  '<p>'+$('broker').value+' • '+nombre+' • ⏱️ '+min+' min</p><p>✅ '+p.coinciden+' de 8 indicadores</p>';
+  if(fuerte)html+='<p id="cuenta"></p>';
+  for(let k in p.votos)html+='<div class="row"><span>'+k+'</span><b class="'+(p.votos[k]?'up':'down')+'">'+(p.votos[k]?'Subida 🟢':'Bajada 🔴')+'</b></div>';
+  $('res').innerHTML=html;dibujar(v);  guardar(nombre,p,min);
+  vivo=setInterval(async()=>{try{dibujar(await obtener(s,min))}catch(e){}},5000);
+  if(fuerte){
+   let seg=60-(new Date().getSeconds());
+   temporizador=setInterval(()=>{
+    seg--;let el=$('cuenta');if(!el){clearInterval(temporizador);return}
+    if(seg>0)el.innerHTML='⏳ Entra en la siguiente vela en: <b>'+seg+'s</b>';
+    else{el.innerHTML='🚀 ¡ENTRA AHORA! '+(p.dir?'⬆ SUBIDA':'⬇ BAJADA');clearInterval(temporizador)}
+   },1000);
+  }
+ }catch(e){$('res').innerHTML='⚠️ No pude traer datos. Revisa internet.'}
+}
+function mostrarHistorial(){
+ let h=JSON.parse(localStorage.getItem('historial')||'[]');
+ $('historial').innerHTML='<div style="font-size:22px;font-weight:bold;color:#fcd116">📜 Historial</div>'+
+ (h.length?h.map(x=>'<div class="row"><span>'+x.fecha+'<br>'+x.activo+' • '+x.min+' min</span><b class="'+(x.dir?'up':'down')+'">'+(x.dir?'⬆':'⬇')+' '+x.conf+'%</b></div>').join(''):'<p>Sin señales todavía</p>');
+}
+function borrarHistorial(){localStorage.removeItem('historial');mostrarHistorial()}
+mostrarHistorial();
+</script></body></html>
