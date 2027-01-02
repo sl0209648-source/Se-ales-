@@ -799,3 +799,30 @@ for(var i=0;i<18;i++){
  document.body.appendChild(b);
 }
 </script>
+<script>
+function procesarFoto(file){
+ if(!file)return;
+ var destino=[...document.querySelectorAll('*')].find(e=>e.children.length==0&&e.textContent.includes('Esperando tu foto'));
+ if(destino)destino.textContent='🔍 Analizando tu foto...';
+ var img=new Image();
+ img.onload=function(){
+  var c=document.createElement('canvas');c.width=400;c.height=Math.round(400*img.height/img.width);
+  var x=c.getContext('2d');x.drawImage(img,0,0,c.width,c.height);
+  var d=x.getImageData(Math.floor(c.width*0.6),0,Math.floor(c.width*0.4),c.height).data;
+  var verdes=0,rojos=0;
+  for(var i=0;i<d.length;i+=16){
+   var r=d[i],g=d[i+1],b=d[i+2];
+   if(g>120&&g>r+30&&g>b+20)verdes++;
+   if(r>120&&r>g+30&&r>b+20)rojos++;
+  }
+  var total=verdes+rojos||1;
+  var pct=Math.round(Math.max(verdes,rojos)/total*100);
+  var dir=verdes>=rojos?'🟢 SUBIDA':'🔴 BAJADA';
+  if(destino)destino.innerHTML='<img src="'+img.src+'" style="width:100%;border-radius:12px"><br><b style="font-size:22px">'+dir+' '+pct+'%</b><br>Velas verdes: '+verdes+' | rojas: '+rojos;
+ };
+ img.src=URL.createObjectURL(file);
+}
+document.querySelectorAll('input[type=file]').forEach(function(inp){
+ inp.addEventListener('change',function(){procesarFoto(inp.files[0]);});
+});
+  </script>
