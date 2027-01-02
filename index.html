@@ -694,3 +694,10 @@ obtener=async function(s,min){
  });
 })();
 </script>
+<script>
+var obtenerViejo7=obtener;
+obtener=async function(s,min){
+ if(s=='S:xauusd') return obtenerViejo7('B:PAXGUSDT',min);
+ return obtenerViejo7(s,min);
+};
+</script>
