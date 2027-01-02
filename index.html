@@ -499,3 +499,17 @@ for(var i=0;i<sel2.options.length;i++){
  op.text=fl+' '+t;
 }
 </script>
+<script>
+var obtenerViejo2=obtener;
+obtener=async function(s,min){
+ var mapa={'S:eurusd':'F:EURUSD','S:gbpusd':'F:GBPUSD','S:audusd':'F:AUDUSD','S:nzdusd':'F:NZDUSD','S:usdjpy':'F:USDJPY','S:eurgbp':'F:EURGBP','S:eurjpy':'F:EURJPY','S:gbpjpy':'F:GBPJPY','S:audjpy':'F:AUDJPY','S:euraud':'F:EURAUD','S:gbpaud':'F:GBPAUD','S:audnzd':'F:AUDNZD','S:nzdjpy':'F:NZDJPY','S:eurnzd':'F:EURNZD','S:gbpnzd':'F:GBPNZD','S:usdtry':'F:USDTRY','S:usdbrl':'F:USDBRL','S:eurtry':'F:EURTRY','S:eurbrl':'F:EURBRL'};
+ if(mapa[s])return obtenerViejo(mapa[s],min);
+ if(s.slice(0,2)!='S:')return obtenerViejo2(s,min);
+ var url='https://stooq.com/q/d/l/?s='+s.slice(2)+'&i=5';
+ var r=await fetch('https://api.allorigins.win/raw?url='+encodeURIComponent(url));
+ var t=await r.text();
+ var filas=t.trim().split('\n').slice(1).slice(-60);
+ if(filas.length<10)throw 0;
+ return filas.map(function(f){var p=f.split(',');return{o:+p[2],h:+p[3],l:+p[4],c:+p[5]}});
+};
+</script>
