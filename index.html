@@ -602,3 +602,35 @@ obtener=async function(s,min){
  throw 0;
 };
 </script>
+<div id="grafico" style="height:420px;margin-top:15px"></div>
+<script src="https://s3.tradingview.com/tv.js"></script>
+<script>
+let ultimoActivo='';
+function simboloTV(a){
+  a=a.toUpperCase().replace(/[^A-Z]/g,'');
+  const cripto=['BTC','ETH','SOL','XRP','DOGE','ADA','LTC','BNB'];
+  for(const c of cripto){ if(a.startsWith(c)) return 'BINANCE:'+c+'USDT'; }
+  if(a.startsWith('XAU')) return 'OANDA:XAUUSD';
+  if(a.startsWith('XAG')) return 'OANDA:XAGUSD';
+  if(a.length===6) return 'FX:'+a;
+  return 'NASDAQ:'+a;
+}
+setInterval(()=>{
+  const sel=document.querySelector('select');
+  if(!sel) return;
+  const activo=sel.value;
+  if(activo===ultimoActivo) return;
+  ultimoActivo=activo;
+  document.getElementById('grafico').innerHTML='';
+  new TradingView.widget({
+    container_id:'grafico',
+    symbol:simboloTV(activo),
+    interval:'1',
+    theme:'dark',
+    style:'1',
+    locale:'es',
+    autosize:true,
+    hide_top_toolbar:false
+  });
+},1000);
+</script>
