@@ -673,3 +673,24 @@ obtener=async function(s,min){
  return v;
 };
 </script>
+<script>
+(function(){
+ var sel=document.querySelectorAll('select')[1];
+ var caja=document.createElement('input');
+ caja.type='search';
+ caja.placeholder='🔎 Buscar activo... ej: oro, eur, btc';
+ caja.style.cssText='width:100%;padding:14px;margin:10px 0;border-radius:10px;border:1px solid #00c853;background:#111;color:#fff;font-size:16px;box-sizing:border-box';
+ sel.parentNode.insertBefore(caja,sel);
+ caja.addEventListener('input',function(){
+  var q=caja.value.toLowerCase().trim();
+  var primero=null;
+  for(var i=0;i<sel.options.length;i++){
+   var op=sel.options[i];
+   var coincide=op.text.toLowerCase().includes(q);
+   op.style.display=coincide?'':'none';
+   if(coincide&&!primero)primero=op;
+  }
+  if(primero&&q){sel.value=primero.value;sel.dispatchEvent(new Event('change'));}
+ });
+})();
+</script>
