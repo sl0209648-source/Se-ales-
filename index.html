@@ -757,3 +757,29 @@ select,input{box-shadow:0 0 10px rgba(0,255,157,.35)}
 var marco=document.createElement('div');marco.id='marcoTech';document.body.appendChild(marco);
 var robot=document.createElement('div');robot.id='robotina';robot.textContent='🤖';document.body.appendChild(robot);
 </script>
+<style>
+.estrella{position:fixed;z-index:9996;pointer-events:none;color:#00ff9d;animation:brillar 1.4s ease-in-out infinite alternate;text-shadow:0 0 12px #00ff9d}
+@keyframes brillar{from{opacity:.2;transform:scale(.7)}to{opacity:1;transform:scale(1.25)}}
+.velita{position:fixed;z-index:9996;pointer-events:none;animation:flotar 3s ease-in-out infinite alternate;filter:drop-shadow(0 0 10px rgba(0,255,157,.8))}
+@keyframes flotar{from{transform:translateY(0)}to{transform:translateY(-16px)}}
+.rayo{position:fixed;z-index:9999;pointer-events:none;font-size:34px;animation:brillar .7s ease-in-out infinite alternate;filter:drop-shadow(0 0 12px #ffe600)}
+</style>
+<script>
+for(var i=0;i<22;i++){
+ var e=document.createElement('div');e.className='estrella';e.textContent='✦';
+ e.style.left=(Math.random()*97)+'vw';e.style.top=(Math.random()*95)+'vh';
+ e.style.fontSize=(12+Math.random()*18)+'px';e.style.animationDelay=(Math.random())+'s';
+ document.body.appendChild(e);
+}
+['🕯️','📈','📉','🕯️'].forEach(function(t,i){
+ var v=document.createElement('div');v.className='velita';v.textContent=t;
+ v.style.fontSize='36px';v.style.top=(18+i*20)+'vh';
+ v.style[i%2?'right':'left']='8px';v.style.animationDelay=(i*.4)+'s';
+ document.body.appendChild(v);
+});
+[['top','left'],['top','right'],['bottom','left'],['bottom','right']].forEach(function(p){
+ var r=document.createElement('div');r.className='rayo';r.textContent='⚡';
+ r.style[p[0]]='10px';r.style[p[1]]='10px';
+ document.body.appendChild(r);
+});
+</script>
