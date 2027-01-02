@@ -838,3 +838,39 @@ setInterval(function(){
  });
 },500);
 </script>
+<script>
+function procesarFoto(file){
+ if(!file)return;
+ var destino=[...document.querySelectorAll('*')].find(e=>e.children.length==0&&(e.textContent.includes('Esperando tu foto')||e.textContent.includes('Velas verdes')));
+ if(destino)destino.textContent='🔍 Analizando velas...';
+ var img=new Image();
+ img.onload=function(){
+  var c=document.createElement('canvas');c.width=800;c.height=Math.round(800*img.height/img.width);
+  var x=c.getContext('2d');x.drawImage(img,0,0,c.width,c.height);
+  var d=x.getImageData(0,0,c.width,c.height).data;
+  var cols=[];
+  for(var px=Math.floor(c.width*0.45);px<c.width*0.98;px+=4){
+   var v=0,r=0,sumaY=0,n=0;
+   for(var py=Math.floor(c.height*0.05);py<c.height*0.95;py+=2){
+    var i=(py*c.width+px)*4,R=d[i],G=d[i+1],B=d[i+2];
+    if(G>110&&G>R+35&&G>B+15){v++;sumaY+=py;n++;}
+    if(R>110&&R>G+35&&R>B+15){r++;sumaY+=py;n++;}
+   }
+   if(n>3)cols.push({x:px,y:sumaY/n,v:v,r:r});
+  }
+  if(cols.length<5){if(destino)destino.textContent='⚠️ No vi velas claras, manda la foto más de cerca';return;}
+  var n=cols.length,sx=0,sy=0,sxy=0,sxx=0;
+  cols.forEach(function(p,i){var peso=1+i/n;sx+=i*peso;sy+=p.y*peso;sxy+=i*p.y*peso;sxx+=i*i*peso;});
+  var pendiente=(n*sxy-sx*sy)/(n*sxx-sx*sx);
+  var ult=cols.slice(-Math.floor(n/3));
+  var vU=ult.reduce((a,p)=>a+p.v,0),rU=ult.reduce((a,p)=>a+p.r,0);
+  var verdes=cols.reduce((a,p)=>a+p.v,0),rojos=cols.reduce((a,p)=>a+p.r,0);
+  var fuerza=Math.min(45,Math.abs(pendiente)*8)+Math.abs(vU-rU)/(vU+rU||1)*25;
+  var baja=pendiente>0;
+  var pct=Math.round(Math.min(92,50+fuerza));
+  var dir=baja?'🔴 BAJADA':'🟢 SUBIDA';
+  if(destino)destino.innerHTML='<img src="'+img.src+'" style="width:100%;border-radius:12px"><br><b style="font-size:24px">'+dir+' '+pct+'%</b><br>Pendiente: '+(baja?'bajando ↘️':'subiendo ↗️')+'<br>Últimas velas: 🟢'+vU+' 🔴'+rU+'<br>Total derecha: 🟢'+verdes+' 🔴'+rojos;
+ };
+ img.src=URL.createObjectURL(file);
+}
+</script>
