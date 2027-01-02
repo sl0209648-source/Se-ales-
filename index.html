@@ -712,3 +712,23 @@ obtener=async function(s,min){
  return obtenerViejo8(s,min);
 };
 </script>
+<script>
+(function(){
+ var broker=document.querySelectorAll('select')[0];
+ var activo=document.querySelectorAll('select')[1];
+ function ponerCrypto(){
+  var existe=false;
+  for(var i=0;i<activo.options.length;i++){
+   if(activo.options[i].text.toLowerCase().includes('crypto idx')) existe=true;
+  }
+  if(!existe){
+   var op=document.createElement('option');
+   op.value='B:BTCUSDT';
+   op.text='Crypto IDX';
+   activo.appendChild(op);
+  }
+ }
+ ponerCrypto();
+ broker.addEventListener('change',function(){setTimeout(ponerCrypto,300);});
+})();
+</script>
