@@ -568,3 +568,37 @@ obtener=async function(s,min){
  throw 0;
 };
 </script>
+<script>
+var obtenerViejo5=obtener;
+obtener=async function(s,min){
+ if(s.slice(0,2)!='S:')return obtenerViejo5(s,min);
+ var c=s.slice(2);
+ if(/^[a-z]{6}$/.test(c)){
+  var base=c.slice(0,3).toUpperCase(),cuota=c.slice(3).toUpperCase();
+  var hoy=new Date(),antes=new Date(Date.now()-90*86400000);
+  function fecha(d){return d.toISOString().slice(0,10)}
+  var r=await fetch('https://api.frankfurter.app/'+fecha(antes)+'..'+fecha(hoy)+'?from='+base+'&to='+cuota);
+  var j=await r.json();
+  var dias=Object.keys(j.rates).sort();
+  var v=[];
+  for(var i=1;i<dias.length;i++){
+   var o=j.rates[dias[i-1]][cuota],cl=j.rates[dias[i]][cuota];
+   v.push({o:o,h:Math.max(o,cl),l:Math.min(o,cl),c:cl});
+  }
+  v=v.slice(-60);
+  if(v.length<10)throw 0;
+  return v;
+ }
+ var url='https://stooq.com/q/d/l/?s='+c+'&i=d';
+ var caminos=[url,'https://api.allorigins.win/raw?url='+encodeURIComponent(url),
+  'https://api.codetabs.com/v1/proxy?quest='+encodeURIComponent(url)];
+ for(var k=0;k<caminos.length;k++){
+  try{
+   var r2=await fetch(caminos[k]);var t=await r2.text();
+   var filas=t.trim().split('\n').slice(1).slice(-60);
+   if(filas.length>=10)return filas.map(function(f){var p=f.split(',');return{o:+p[1],h:+p[2],l:+p[3],c:+p[4]}});
+  }catch(e){}
+ }
+ throw 0;
+};
+</script>
