@@ -930,3 +930,15 @@ setInterval(function(){
  }
 },800);
 </script>
+<script>
+setInterval(function(){
+ var t=document.body.innerText;
+ var e=[...document.querySelectorAll('*')].find(x=>x.children.length==0&&(x.textContent.includes('ESPERA 1 VELA')||x.textContent.includes('ENTRA AHORA')||x.textContent.includes('NO ENTRES')));
+ if(!e)return;
+ var v=t.match(/(\d+)\s+de\s+8 indicadores/);
+ var pocos=v&&parseInt(v[1])<=4;
+ var contra=/Tendencia 50\s*Bajada/i.test(t)&&/EMA 9\/21\s*Bajada/i.test(t)&&/MACD\s*Bajada/i.test(t)&&/SUBIDA/.test(t);
+ var contra2=/Tendencia 50\s*Subida/i.test(t)&&/EMA 9\/21\s*Subida/i.test(t)&&/MACD\s*Subida/i.test(t)&&/BAJADA/.test(t);
+ if(pocos||contra||contra2){e.textContent='⛔ NO ENTRES - '+(pocos?'solo '+v[1]+' de 8 indicadores':'va contra la tendencia');e.style.color='#ff4444';}
+},300);
+</script>
