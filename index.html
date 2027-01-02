@@ -701,3 +701,14 @@ obtener=async function(s,min){
  return obtenerViejo7(s,min);
 };
 </script>
+<script>
+var obtenerViejo8=obtener;
+obtener=async function(s,min){
+ if(String(s).toLowerCase().includes('xauusd')){
+  var r=await fetch('https://api.binance.com/api/v3/klines?symbol=PAXGUSDT&interval='+(min||1)+'m&limit=60');
+  var j=await r.json();
+  return j.map(function(k){return{o:+k[1],h:+k[2],l:+k[3],c:+k[4]}});
+ }
+ return obtenerViejo8(s,min);
+};
+</script>
