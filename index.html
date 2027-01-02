@@ -964,3 +964,14 @@ setInterval(function(){
  if(pocos||contra||contra2){e.textContent='⛔ NO ENTRES - '+(pocos?'solo '+v[1]+' de 8 indicadores':'va contra la tendencia');e.style.color='#ff4444';}
 },300);
 </script>
+<script>
+async function binance(sym,min){
+ let intentos=[
+  async()=>{let j=await bajar(['https://data-api.binance.vision/api/v3/klines?symbol='+sym+'USDT&interval='+min+'m&limit=60','https://api.binance.com/api/v3/klines?symbol='+sym+'USDT&interval='+min+'m&limit=60']);if(!Array.isArray(j)||j.length<30)throw 0;return{o:j.map(z=>+z[1]),h:j.map(z=>+z[2]),l:j.map(z=>+z[3]),c:j.map(z=>+z[4])}},
+  async()=>{let j=await bajar(['https://api.bybit.com/v5/market/kline?category=spot&symbol='+sym+'USDT&interval='+min+'&limit=60']);let a=j.result.list.slice().reverse();if(a.length<30)throw 0;return{o:a.map(z=>+z[1]),h:a.map(z=>+z[2]),l:a.map(z=>+z[3]),c:a.map(z=>+z[4])}},
+  async()=>{let j=await bajar(['https://www.okx.com/api/v5/market/candles?instId='+sym+'-USDT&bar='+min+'m&limit=60']);let a=j.data.slice().reverse();if(a.length<30)throw 0;return{o:a.map(z=>+z[1]),h:a.map(z=>+z[2]),l:a.map(z=>+z[3]),c:a.map(z=>+z[4])}}
+ ];
+ for(let f of intentos){try{return await f()}catch(e){}}
+ throw new Error('sin datos');
+}
+</script>
