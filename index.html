@@ -732,3 +732,15 @@ obtener=async function(s,min){
  broker.addEventListener('change',function(){setTimeout(ponerCrypto,300);});
 })();
 </script>
+<script>
+var obtenerViejo9=obtener;
+obtener=async function(s,min){
+ if(String(s).startsWith('B:')){
+  var simbolo=String(s).slice(2);
+  var r=await fetch('https://api.binance.com/api/v3/klines?symbol='+simbolo+'&interval='+(min||1)+'m&limit=60');
+  var j=await r.json();
+  return j.map(function(k){return{o:+k[1],h:+k[2],l:+k[3],c:+k[4]}});
+ }
+ return obtenerViejo9(s,min);
+};
+</script>
