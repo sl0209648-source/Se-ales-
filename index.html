@@ -47,19 +47,17 @@ canvas{width:100%;height:190px;background:#061633;border-radius:12px}
 try{Telegram.WebApp.ready();Telegram.WebApp.expand()}catch(e){}
 for(let i=0;i<35;i++){let s=document.createElement('div');s.className='nieve';s.textContent=['❄️','❅','✨'][i%3];s.style.left=Math.random()*100+'vw';s.style.fontSize=(12+Math.random()*16)+'px';s.style.animationDuration=(4+Math.random()*7)+'s';s.style.animationDelay=(-Math.random()*10)+'s';document.body.appendChild(s)}
 const $=id=>document.getElementById(id);
-function grupo(n){let g=document.createElement('optgroup');g.label=n;$('activo').appendChild(g);return g}
-function opcion(g,v,t){let o=document.createElement('option');o.value=v;o.textContent=t;g.appendChild(o)}
-const band={EUR:'🇪🇺',USD:'🇺🇸',GBP:'🇬🇧',JPY:'🇯🇵',CHF:'🇨🇭',AUD:'🇦🇺',CAD:'🇨🇦',NZD:'🇳🇿',RUB:'🇷🇺',MXN:'🇲🇽',BRL:'🇧🇷',ZAR:'🇿🇦',TRY:'🇹🇷',INR:'🇮🇳',KRW:'🇰🇷',SGD:'🇸🇬',HKD:'🇭🇰',PLN:'🇵🇱',SEK:'🇸🇪',NOK:'🇳🇴',DKK:'🇩🇰'};
-let g1=grupo('💱 FOREX OTC');
-'EUR/USD GBP/USD USD/JPY USD/CHF AUD/USD USD/CAD NZD/USD EUR/GBP EUR/JPY EUR/CHF EUR/AUD EUR/CAD EUR/NZD EUR/RUB USD/RUB GBP/JPY GBP/CHF GBP/AUD GBP/CAD GBP/NZD AUD/JPY AUD/CHF AUD/CAD AUD/NZD CAD/JPY CAD/CHF CHF/JPY NZD/JPY NZD/CHF NZD/CAD USD/MXN USD/BRL USD/ZAR USD/TRY USD/INR USD/KRW USD/SGD USD/HKD USD/PLN USD/SEK USD/NOK USD/DKK'.split(' ').forEach(p=>{let a=p.split('/')[0],b=p.split('/')[1];opcion(g1,'F:'+a+b,(band[a]||'')+(band[b]||'')+' '+p+' OTC')});
-let g2=grupo('₿ CRIPTOS');opcion(g2,'IDX','📊 Crypto IDX');
-'BTC ETH BNB SOL XRP DOGE ADA LTC AVAX LINK DOT TRX SHIB RENDER PEPE FET HBAR ATOM ONDO TAO PENGU LUNC SUI NEAR UNI APT ARB OP INJ FIL ICP ETC XLM VET ALGO POL'.split(' ').forEach(c=>opcion(g2,'B:'+c,'🪙 '+c+'/USD'));
-let g3=grupo('🥇 MATERIAS PRIMAS');
-'GC=F:🥇 ORO OTC|SI=F:🥈 PLATA OTC|PL=F:⚪ PLATINO OTC|HG=F:🟠 COBRE OTC|CL=F:🛢️ PETRÓLEO WTI OTC|BZ=F:🛢️ PETRÓLEO BRENT OTC|NG=F:🔥 GAS NATURAL OTC|ZC=F:🌽 MAÍZ OTC|ZW=F:🌾 TRIGO OTC|KC=F:☕ CAFÉ OTC|CC=F:🍫 CACAO OTC|SB=F:🍬 AZÚCAR OTC'.split('|').forEach(c=>{let p=c.split(':');opcion(g3,p[0],p[1])});
-let g4=grupo('📊 ÍNDICES');
-'^GSPC:🇺🇸 S&P 500|^DJI:🇺🇸 DOW JONES|^IXIC:🇺🇸 NASDAQ|^FTSE:🇬🇧 FTSE 100|^GDAXI:🇩🇪 DAX|^FCHI:🇫🇷 CAC 40|^N225:🇯🇵 NIKKEI 225|^HSI:🇭🇰 HANG SENG'.split('|').forEach(c=>{let p=c.split(':');opcion(g4,p[0],p[1])});
-let g5=grupo('🏢 ACCIONES');
-'AAPL:🍎 APPLE|TSLA:🚗 TESLA|AMZN:📦 AMAZON|GOOGL:🔍 GOOGLE|MSFT:🪟 MICROSOFT|META:👤 META|NVDA:🎮 NVIDIA|NFLX:🎬 NETFLIX|DIS:🏰 DISNEY|NKE:👟 NIKE|MCD:🍔 McDONALDS|KO:🥤 COCA-COLA'.split('|').forEach(c=>{let p=c.split(':');opcion(g5,p[0],p[1])});
+const ACTIVOS=[
+['⭐ 87%','F:AUDCAD|AUD/CAD (OTC) - 87%','B:DYDX|DYDX (OTC) - 87%','F:EURGBP|EUR/GBP (OTC) - 87%','F:EURUSD|EUR/USD (OTC) - 87%','B:FET|FET (OTC) - 87%','F:GBPUSD|GBP/USD (OTC) - 87%','B:HBAR|HBAR (OTC) - 87%','F:NZDUSD|NZD/USD (OTC) - 87%','B:ONDO|Ondo (OTC) - 87%','B:PENGU|Pudgy Penguins (OTC) - 87%','B:RAY|Raydium (OTC) - 87%','B:RENDER|Render (OTC) - 87%','^GSPC|US 500 (OTC) - 87%','B:SUI|Sui (OTC) - 87%','B:TAO|TAO (OTC) - 87%','F:USDCHF|USD/CHF (OTC) - 87%'],
+['⭐ 86%','AIG|AIG (OTC) - 86%','AMZN|Amazon (OTC) - 86%','F:AUDNZD|AUD/NZD (OTC) - 86%','F:AUDUSD|AUD/USD (OTC) - 86%','BIDU|Baidu (OTC) - 86%','C|Citigroup (OTC) - 86%','KO|Coca-Cola (OTC) - 86%','F:EURCHF|EUR/CHF (OTC) - 86%','F:EURJPY|EUR/JPY (OTC) - 86%','B:FLOKI|Floki (OTC) - 86%','^FCHI|FR 40 (OTC) - 86%','^GDAXI|GER 30 (OTC) - 86%','B:IMX|Immutable (OTC) - 86%','B:INJ|Injective (OTC) - 86%','INTC|Intel Corporation (OTC) - 86%','INTC|Intel/IBM (OTC) - 86%','B:IOTA|IOTA (OTC) - 86%','B:PENGU|Labubu (OTC) - 86%','B:LINK|Chainlink (OTC) - 86%','B:MANA|Decentraland (OTC) - 86%','B:POL|Polygon (OTC) - 86%','MSFT|Microsoft (OTC) - 86%','NKE|Nike (OTC) - 86%','F:NZDCHF|NZD/CHF (OTC) - 86%','B:XCN|Onyxcoin (OTC) - 86%','B:ORDI|ORDI (OTC) - 86%','B:PEPE|Pepe (OTC) - 86%','B:SAND|Sandbox (OTC) - 86%','B:SHIB|SHIB/USD (OTC) - 86%','SNDK|Sandisk (OTC) - 86%','B:STX|Stacks (OTC) - 86%','B:TIA|Celestia (OTC) - 86%','^GSPC|US500/JP225 (OTC) - 86%','F:USDINR|USD/INR (OTC) - 86%','GC=F|XAUUSD (OTC) - 86%'],
+['⭐ 85%','JETS|Airlines (OTC) - 85%','BABA|Alibaba (OTC) - 85%','AAPL|Apple (OTC) - 85%','B:ARB|Arbitrum (OTC) - 85%','B:ATOM|Cosmos (OTC) - 85%','F:AUDCHF|AUD/CHF (OTC) - 85%','F:AUDJPY|AUD/JPY (OTC) - 85%','^AXJO|AUS 200 (OTC) - 85%','MSFT|Anthropic (OTC) - 85%','B:BCH|Bitcoin Cash (OTC) - 85%','B:BTC|BTC/USD (OTC) - 85%','F:CADCHF|CAD/CHF (OTC) - 85%','F:CADJPY|CAD/JPY (OTC) - 85%','LVS|Casino (OTC) - 85%','F:CHFJPY|CHF/JPY (OTC) - 85%','F:CHFNOK|CHF/NOK (OTC) - 85%','B:DASH|Dash (OTC) - 85%','B:DOT|Polkadot (OTC) - 85%','B:EOS|Vaulta (OTC) - 85%','B:ETH|ETH/USD (OTC) - 85%','^STOXX50E|EU 50 (OTC) - 85%','F:EURAUD|EUR/AUD (OTC) - 85%','F:EURCAD|EUR/CAD (OTC) - 85%','F:EURNZD|EUR/NZD (OTC) - 85%','F:EURTHB|EUR/THB (OTC) - 85%','B:FARTCOIN|Fartcoin (OTC) - 85%','META|Meta (OTC) - 85%','FWONK|Formula One Group (OTC) - 85%','F:GBPAUD|GBP/AUD (OTC) - 85%','F:GBPCAD|GBP/CAD (OTC) - 85%','F:GBPCHF|GBP/CHF (OTC) - 85%','F:GBPJPY|GBP/JPY (OTC) - 85%','F:GBPNZD|GBP/NZD (OTC) - 85%','GOOGL|Google (OTC) - 85%','B:GRT|Graph (OTC) - 85%','GS|Goldman Sachs (OTC) - 85%','^HSI|HK 33 (OTC) - 85%','^N225|JP 225 (OTC) - 85%','JPM|JPMorgan Chase (OTC) - 85%','F:JPYTHB|JPY/THB (OTC) - 85%','B:JUP|Jupiter (OTC) - 85%','KLAR|Klarna Group (OTC) - 85%','B:LTC|Litecoin (OTC) - 85%','MAGS|Magnificent 7 (OTC) - 85%',"MCD|McDonald's (OTC) - 85%",'B:MELANIA|MELANIA Coin (OTC) - 85%','MS|Morgan Stanley (OTC) - 85%','F:NOKJPY|NOK/JPY (OTC) - 85%','F:NZDCAD|NZD/CAD (OTC) - 85%','F:NZDJPY|NZD/JPY (OTC) - 85%','MSFT|OpenAI (OTC) - 85%','F:PENUSD|PEN/USD (OTC) - 85%','PLTR|Palantir (OTC) - 85%','B:PYTH|Pyth (OTC) - 85%','SNAP|Snap (OTC) - 85%','B:SOL|SOL/USD (OTC) - 85%','TSLA|Tesla (OTC) - 85%','B:TRX|TRON/USD (OTC) - 85%','B:TRUMP|TRUMP Coin (OTC) - 85%','^FTSE|UK 100 (OTC) - 85%','BZ=F|UKOUSD (OTC) - 85%','URA|Uranium (OTC) - 85%','^RUT|US2000 (OTC) - 85%','^DJI|US 30 (OTC) - 85%','F:USDARS|USD/ARS (OTC) - 85%','F:USDBRL|USD/BRL (OTC) - 85%','F:USDCAD|USD/CAD (OTC) - 85%','F:USDCOP|USD/COP (OTC) - 85%','F:USDDOP|USD/DOP (OTC) - 85%','F:USDJPY|USD/JPY (OTC) - 85%','F:USDNOK|USD/NOK (OTC) - 85%','F:USDPLN|USD/PLN (OTC) - 85%','F:USDSEK|USD/SEK (OTC) - 85%','F:USDSGD|USD/SGD (OTC) - 85%','F:USDTHB|USD/THB (OTC) - 85%','F:USDTRY|USD/TRY (OTC) - 85%','F:USDZAR|USD/ZAR (OTC) - 85%','^IXIC|US 100 (OTC) - 85%','CL=F|USOUSD (OTC) - 85%','B:WIF|Dogwifhat (OTC) - 85%','B:WLD|Worldcoin (OTC) - 85%','SI=F|XAGUSD (OTC) - 85%','NG=F|Gas Natural (OTC) - 85%','B:XRP|Ripple (OTC) - 85%'],
+['⭐ 84%','AMZN|Amazon/Alibaba (OTC) - 84%','AMZN|Amazon/Ebay (OTC) - 84%','CC=F|Cacao (OTC) - 84%','KC=F|Café (OTC) - 84%','CT=F|Algodón (OTC) - 84%','^GDAXI|GER30/UK100 (OTC) - 84%','GEV|GE Vernova (OTC) - 84%','GOOGL|Alphabet/Microsoft (OTC) - 84%','B:HYPE|Hyperliquid (OTC) - 84%','B:ICP|ICP (OTC) - 84%','B:LUNC|Terra Classic (OTC) - 84%','META|Meta/Alphabet (OTC) - 84%','MSFT|Microsoft/Apple (OTC) - 84%','MU|Micron (OTC) - 84%','NFLX|Netflix/Amazon (OTC) - 84%','NVDA|Nvidia (OTC) - 84%','NVDA|Nvidia/AMD (OTC) - 84%','B:RON|Ronin (OTC) - 84%','B:SEI|Sei (OTC) - 84%','SB=F|Azúcar (OTC) - 84%','TSLA|Tesla/Ford (OTC) - 84%','^IXIC|US100/JP225 (OTC) - 84%','^DJI|US30/JP225 (OTC) - 84%','F:USDBDT|USD/BDT (OTC) - 84%','F:USDBOB|USD/BOB (OTC) - 84%','F:USDCLP|USD/CLP (OTC) - 84%','F:USDIDR|USD/IDR (OTC) - 84%','F:USDMYR|USD/MYR (OTC) - 84%','F:USDNGN|USD/NGN (OTC) - 84%','F:USDPHP|USD/PHP (OTC) - 84%','F:USDSAR|USD/SAR (OTC) - 84%','F:USDVND|USD/VND (OTC) - 84%','WDC|Western Digital (OTC) - 84%','GC=F|Oro/Plata (OTC) - 84%','PA=F|Paladio (OTC) - 84%','PL=F|Platino (OTC) - 84%'],
+['⭐ 82%','TSLA|SpaceX (OTC) - 82%','F:USDMXN|USD/MXN (OTC) - 82%']
+];
+ACTIVOS.forEach(g=>{
+ let grupo=document.createElement('optgroup');grupo.label=g[0];$('activo').appendChild(grupo);
+ g.slice(1).forEach(a=>{let p=a.split('|');let o=document.createElement('option');o.value=p[0];o.textContent=p[1];grupo.appendChild(o)});
+});
 const ema=(a,n)=>{let k=2/(n+1),e=a[0];for(let v of a)e=v*k+e*(1-k);return e};
 const sma=(a,n)=>a.slice(-n).reduce((s,v)=>s+v,0)/n;
 function rsi(c){let g=0,p=0;for(let i=c.length-14;i<c.length;i++){let d=c[i]-c[i-1];d>0?g+=d:p-=d}return p?100-100/(1+g/p):100}
@@ -234,52 +232,4 @@ function dibujar(v){
  let min=Math.min(...l),max=Math.max(...h),rango=(max-min)||1;
  min-=rango*.1;max+=rango*.1;rango=max-min;
  let ancho=cv.width/30,Y=p=>360-(p-min)/rango*340;
- c.forEach((z,i)=>{let color=z>=o[i]?'#00e676':'#ff5252';let y1=Y(Math.max(z,o[i])),y2=Y(Math.min(z,o[i]));if(y2-y1<6){let m=(y1+y2)/2;y1=m-3;y2=m+3}x.strokeStyle=color;x.lineWidth=4;x.beginPath();x.moveTo(i*ancho+ancho/2,Y(h[i]));x.lineTo(i*ancho+ancho/2,Y(l[i]));x.stroke();x.fillStyle=color;x.fillRect(i*ancho+ancho*.14,y1,ancho*.72,y2-y1)});
- $('precioVivo').innerHTML='🔴 EN VIVO 💲 <b>'+c.at(-1).toFixed(5)+'</b>';
-}
-let vivo=null,temporizador=null;
-async function buscarMejor(){
- let min=+$('vencimiento').value;$('res').innerHTML='🏆 Buscando...';
- let mejor=null;
- for(let s of['IDX','B:BTC','B:ETH','B:SOL','B:XRP','B:DOGE','B:ADA','B:PEPE','F:EURUSD','F:GBPUSD','F:USDJPY','F:EURGBP']){
-  try{let p=puntaje(await obtener(s,min));if(!mejor||p.conf>mejor.conf)mejor={s,conf:p.conf}}catch(e){}
- }
- if(!mejor){$('res').innerHTML='⚠️ No pude buscar';return}
- $('activo').value=mejor.s;analizar();
-}
-async function analizar(){
- clearInterval(vivo);clearInterval(temporizador);
- let min=+$('vencimiento').value,s=$('activo').value;
- let nombre=$('activo').options[$('activo').selectedIndex].text;
- $('res').innerHTML='⏳ Analizando 60 velas...';
- try{
-  let v=await obtener(s,min),p=puntaje(v),fuerte=p.conf>=75;
-  let html='<div id="precioVivo"></div><canvas id="graf"></canvas>'+
-  '<div class="dir '+(p.dir?'up':'down')+'">'+(p.dir?'🟢 ⬆ SUBIDA':'🔴 ⬇ BAJADA')+'</div>'+
-  '<div class="conf">🎯 Confianza: '+p.conf+'%</div>'+
-  '<div class="aviso '+(fuerte?'fuerte':'debil')+'">'+(fuerte?'✅ ESPERA 1 VELA Y ENTRA':'⚠️ NO ENTRAR • Señal débil')+'</div>'+
-  '<p>'+$('broker').value+' • '+nombre+' • ⏱️ '+min+' min</p><p>✅ '+p.coinciden+' de 8 indicadores</p>';
-  if(fuerte)html+='<p id="cuenta"></p>';
-  for(let k in p.votos)html+='<div class="row"><span>'+k+'</span><b class="'+(p.votos[k]?'up':'down')+'">'+(p.votos[k]?'Subida 🟢':'Bajada 🔴')+'</b></div>';
-  $('res').innerHTML=html;dibujar(v);
-  vivo=setInterval(async()=>{if(!$('graf'))return clearInterval(vivo);try{dibujar(await obtener(s,min))}catch(e){}},5000);
-  if(!fuerte)return;
-  let dur=min*60000,entradaHora=Math.ceil(Date.now()/dur)*dur+dur;
-  if(entradaHora-Date.now()<5000)entradaHora+=dur;
-  let entrada=null,sono=false,fin=false;
-  temporizador=setInterval(async()=>{
-   let el=$('cuenta');if(!el)return clearInterval(temporizador);
-   let falta=Math.round((entradaHora-Date.now())/1000);
-   if(falta>0)el.innerHTML='⏳ <b>Entra en '+Math.floor(falta/60)+':'+String(falta%60).padStart(2,'0')+'</b>';
-   else if(entrada===null){
-    if(!sono){sono=true;sonar()}
-    try{let v0=await obtener(s,min);entrada=v0.c.at(-1)}catch(e){entrada=v.c.at(-1)}
-    el.innerHTML='🚀 <b>¡ENTRA AHORA!</b>';
-   }else if(Date.now()>=entradaHora+dur&&!fin){
-    fin=true;clearInterval(temporizador);
-    try{let v2=await obtener(s,min);let salida=v2.c.at(-1);let gano=p.dir?salida>entrada:salida<entrada;gano?stats.g++:stats.p++;localStorage.setItem('stats',JSON.stringify(stats));mostrarHistorial();el.innerHTML=gano?'🏆 ¡GANÓ! ✅':'❌ Perdió'}catch(e){}
-   }else{let f=Math.round((entradaHora+dur-Date.now())/1000);el.innerHTML='🚀 <b>¡ENTRA AHORA!</b><br>⏳ Resultado en '+Math.floor(f/60)+':'+String(f%60).padStart(2,'0')}
-  },1000);
- }catch(e){$('res').innerHTML='⚠️ '+e.message}
-}
-</script></body></html>
+ c.forEach((z,i)=>{let color=z>=o[i]?'#00e676':'#ff5252';let y1=Y(Math.max(z,o[i])),y
