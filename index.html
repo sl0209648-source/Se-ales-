@@ -829,3 +829,12 @@ document.querySelectorAll('input[type=file]').forEach(function(inp){
 <style>
 .billete,.billete2{font-size:18px!important;opacity:.65!important}
 </style>
+<script>
+setInterval(function(){
+ document.querySelectorAll('div,span').forEach(function(e){
+  if(getComputedStyle(e).position=='fixed'&&e.textContent.trim().length<=2){
+   e.style.fontSize='16px';e.style.opacity='.6';
+  }
+ });
+},500);
+</script>
